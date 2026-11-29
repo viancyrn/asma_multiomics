@@ -105,6 +105,7 @@ Continuous variables were summarized using descriptive statistics and visualized
 *Figure 2. Exploratory associations between inflammatory biomarkers and pulmonary function.*
 
 The original n = 20 clinical analyses represented an earlier stage of the project. In that cohort, FeNO and BAL eosinophils were higher in asthma after multiple-testing correction. Those initial p-values are not extrapolated to the expanded cohort.
+In the expanded cohort (n = 31), fractional exhaled nitric oxide (FeNO) was significantly higher in participants with asthma (median 38 ppb, IQR 17.5–72.5; n = 15) than in controls (median 12 ppb, IQR 9.5–14.25; n = 16). The difference was significant after Benjamini–Hochberg correction (adjusted p = 0.000970; two-sided Wilcoxon rank-sum test), consistent with greater airway inflammatory activity in the asthma group.
 Clinical differences provide context for interpreting transcriptomic and methylation findings but cannot independently establish epithelial barrier dysfunction.
 
 ## 3. RNA sequencing analysis
@@ -179,12 +180,28 @@ The primary model tested 17,103 genes and identified **99 differentially express
 ![Differential expression volcano plot](results/gene_expression/figures/02_deseq2_volcano_n31.png)
 *Figure 5. Differentially expressed genes in asthma versus controls.*
 
-The most prominent asthma-associated expression signals included CLCA1 and CST1. Other significant genes included CEACAM21, ZNF467, ANO7, PHACTR3, FLNC, FA2H, TCIM, and B3GNT6. These findings indicate substantial transcriptomic differences but do not independently establish changes in protein abundance, epithelial permeability, or causal regulation.
+The most prominent asthma-associated expression signals included CLCA1 and CST1. Other significant genes included ZNF467, ANO7, PHACTR3, FLNC, FA2H, TCIM, and B3GNT6. These findings indicate substantial transcriptomic differences but do not independently establish changes in protein abundance, epithelial permeability, or causal regulation.
+
+### Gene annotation considerations
+Differential expression was tested at the Ensembl gene-identifier level. Subsequent annotation revealed that distinct Ensembl IDs can map to the same gene symbol, including CEACAM21, OCLN, and TJP1. These mappings require verification against the reference annotation (Ensembl GRCh38 release 115) before selecting representative gene-level estimates.
+Consequently, the reported numbers of differentially expressed features refer to tested Ensembl identifiers rather than necessarily unique gene symbols. Ambiguous mappings were not resolved by selecting the lowest adjusted p-value.
 
 ## 4. Epithelial barrier-associated genes
 ### Biological rationale
 The airway epithelial barrier depends on structural junctions, cellular adhesion, epithelial differentiation, and mucus-related functions. A literature-informed panel of 28 epithelial-associated genes was examined, with a narrower 17-gene structural barrier panel used to distinguish structural effects from broader inflammatory and secretory responses.
 The initial candidate panels were distinguished from exploratory genes prioritized after differential-expression analysis. Subsequent examination of CDH26, CLCA1, and CST1 was treated transparently rather than presented as independent prespecified discovery.
+
+### Analysis hierarchy and candidate selection
+The analyses were organized into primary, secondary, sensitivity, and exploratory components to distinguish the principal asthma–control comparisons from subsequent data-informed investigations.
+
+| Analysis level | Approach | Interpretation |
+|---|---|---|
+| Primary | DESeq2 and limma models adjusted for recruitment source | Principal differential-expression and differential-methylation comparisons |
+| Secondary | Additional adjustment for age and sex | Assessment of demographic confounding |
+| Sensitivity | Alternative sample inclusion, outlier handling, and model specifications | Evaluation of result robustness |
+| Exploratory | Epithelial gene prioritization, panel reclassification, equivalence testing, and CpG–expression associations | Hypothesis generation rather than independent confirmation |
+
+The epithelial investigation began with a literature-informed 28-gene panel and a narrower 17-gene structural analysis. The biological classification of CDH26 was subsequently reconsidered, while further prioritization of CLCA1 and CST1 was informed by exploratory RNA-seq findings. These modifications are distinguished from the original candidate selection to avoid retrospectively presenting them as prespecified hypotheses.
 
 ### Gene expression results
 The broader epithelial analysis included significant genes associated with epithelial differentiation, inflammatory signaling, and secretory processes, including CLCA1, CST1, B3GNT6, SCEL, CDH26, NOS2, and KRT18.
@@ -196,6 +213,10 @@ The broader epithelial analysis included significant genes associated with epith
 *Figure 7. Expression patterns of selected epithelial-associated genes across participants.*
 
 Within the narrower structural barrier panel, CDH26, SCEL, and KRT18 were significant in genome-wide differential-expression testing. KRT19 was significant only under exploratory within-panel correction, which is not equivalent to genome-wide significance.
+
+### Sensitivity to age and sex adjustment
+The primary DESeq2 analysis identified 99 differentially expressed Ensembl gene features (FDR < 0.05), compared with 63 after additional adjustment for age and sex. All seven highlighted epithelial-associated genes—CLCA1, CST1, B3GNT6, SCEL, CDH26, NOS2, and KRT18—remained significant in the adjusted model, with positive log2 fold changes in asthma.
+These findings indicate that the seven transcriptional associations are maintained after demographic adjustment. However, their differential expression does not independently demonstrate impaired epithelial barrier integrity or altered permeability.
 
 ![Structural barrier gene expression](results/dna_methylation/figures/05_structural_barrier_de_forest_n31.png)
 *Figure 8. Differential expression estimates for the structural epithelial barrier panel.*
@@ -225,7 +246,9 @@ GO-BP and Reactome results identified immune-related responses and translation-a
 *Figure 11. GO Biological Process and Reactome enrichment patterns.*
 
 ### Sensitivity and cell-associated expression signatures
-Selected pathways were evaluated under age/sex adjustment and exclusion of atypical samples to assess robustness.
+Interferon-gamma response remained significantly enriched toward asthma after adjustment for age and sex and after excluding both atypical RNA-seq samples (SRR19020907 and SRR19020966; n = 29). Intraciliary transport and cilium assembly also remained significantly enriched toward controls in these analyses.
+TNFA signaling via NF-κB and cytoplasmic translation remained significant in the n = 29 sensitivity analysis, although their enrichment estimates changed. Hallmark apical junction, which was not significant in the primary n = 31 analysis (FDR = 0.251), became significant after excluding both atypical samples (n = 29; FDR = 0.0155).
+These findings indicate that some pathway-level signals are sensitive to sample composition. In particular, the apical-junction result should be interpreted as exploratory rather than as evidence of altered epithelial barrier permeability.
 
 ![GSEA robustness](results/gsea/figures/04_pathway_enrichment_robustness.png)
 *Figure 12. Sensitivity of selected pathway NES values to analytical adjustments.*
@@ -304,19 +327,29 @@ flowchart TD
     class B,C,E,I,K,L,P file
     class D,F,G,H,J,M,N,O process
 ```
-
 ### Methylation–expression associations
-The exploratory analysis evaluated **29 candidate CpG–gene pairs across eight genes**. In the primary model, two associations involving GJB2 reached BH-adjusted FDR < 0.05. After additional adjustment for age and sex, no evaluated pair remained significant at FDR < 0.05.
-The candidate CHI3L1 association was not significant after multiple-testing correction.
+
+The exploratory analysis evaluated **29 candidate CpG–gene pairs across eight genes**, using paired methylation and RNA-seq measurements from the n = 31 cohort. Methylation M-values were associated with variance-stabilized gene-expression measurements, accounting for recruitment source and asthma status.
+
+Candidate selection was partly informed by differential-methylation results, including CpGs meeting an exploratory FDR threshold of 0.10. Consequently, Benjamini–Hochberg correction across the 29 selected pairs does not account for the preceding data-driven selection process. The resulting adjusted p-values should therefore be interpreted as exploratory rather than confirmatory.
+
+In the primary candidate-level analysis, **two CpG–expression associations involving GJB2 reached FDR < 0.05**. However, neither remained significant after additional adjustment for age and sex. An association involving CHI3L1 was nominally significant but did not survive multiple-testing correction.
+
+Importantly, neither GJB2 nor CHI3L1 was differentially expressed between asthma and control participants in the primary RNA-seq analysis (GJB2: FDR = 0.645; CHI3L1: FDR = 0.636). This distinction is relevant because within-cohort methylation–expression associations and between-group differential expression address different statistical questions.
 
 ![Exploratory CpG methylation by cohort](results/dna_methylation/figures/04_exploratory_cpgs_by_cohort_n31.png)
 *Figure 18. Exploratory CpG methylation patterns by recruitment cohort.*
 
+### Sensitivity analyses and biological interpretation
+
+Sensitivity analyses additionally considered age, sex, and the exclusion of two atypical RNA-seq samples (SRR19020907 and SRR19020966). No candidate CpG–expression association remained significant at FDR < 0.05 after demographic adjustment.
+
 ![Adjusted methylation-expression associations](results/dna_methylation/figures/06_adjusted_exploratory_multiomics_n31.png)
 *Figure 19. Exploratory CpG–expression relationships and demographic sensitivity.*
 
-A separate targeted structural-barrier analysis examined gene-level methylation–expression relationships using available annotated CpGs. No structural-barrier associations remained significant at FDR < 0.05 after the applied adjustments.
-These findings provide preliminary evidence of potential CpG–expression relationships at selected loci, but their sensitivity to model specification limits the strength of the conclusions. They do not establish that DNA methylation changes cause altered transcription.
+A separate targeted structural-barrier analysis examined gene-level methylation–expression relationships using available annotated CpGs. Ten of the 17 structural panel genes had both RNA-seq expression and at least one eligible CpG. No structural-barrier association remained significant at FDR < 0.05 after the applied adjustments.
+
+Overall, the methylation–expression analyses identified nominal associations at selected loci, but these findings were not robust to age and sex adjustment. They do not establish methylation-dependent transcriptional regulation or a causal mechanism underlying epithelial barrier dysfunction in asthma.
 
 ## 8. Discussion
 ### Transcriptomic changes in asthma
