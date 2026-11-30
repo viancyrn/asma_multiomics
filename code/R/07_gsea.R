@@ -567,3 +567,89 @@ writeLines(
 )
 
 writeLines(capture.output(sessionInfo()), file.path(tabdir, "15_session_info.txt"))
+
+ 
+# 18. explorar las vias epiteliales en go y reactome
+
+gsea_epitelio <- read.csv("results/gsea/tables/01_gsea_all_collections_n31.csv", check.names = FALSE)
+
+vias_epiteliales <- gsea_epitelio |>
+  dplyr::filter(
+    collection %in% c("GO_BP", "Reactome"),
+    grepl("KERATIN|CILI|MICROTUBULE|JUNCTION|EPITHELIAL", pathway, ignore.case = TRUE),
+    !is.na(padj),
+    padj < 0.05
+  ) |>
+  dplyr::mutate(
+    direction = dplyr::if_else(NES > 0, "Enriched in Asthma", "Enriched in Control"),
+    pathway_name = gsub("_", " ", sub("^(GOBP_|REACTOME_)", "", pathway)),
+    collection = dplyr::recode(collection, GO_BP = "GO Biological Process"),
+    pathway_label = paste0(
+      stringr::str_to_sentence(stringr::str_to_lower(pathway_name)),
+      " (", dplyr::if_else(collection == "Reactome", "Reactome", "GO"), ")"
+    ),
+    pathway_label = forcats::fct_reorder(pathway_label, NES)
+  ) |>
+  dplyr::arrange(padj)
+
+stopifnot(nrow(vias_epiteliales) == 7)
+
+# guardar la tabla
+dir.create("results/gsea/tables", recursive = TRUE, showWarnings = FALSE)
+
+write.csv(
+  vias_epiteliales |> dplyr::select(-pathway_label),
+  "results/gsea/tables/14_epithelial_related_pathway_enrichment_n31.csv",
+  row.names = FALSE
+)
+
+# generar la figura
+p_epitelio <- ggplot2::ggplot(
+  vias_epiteliales,
+  ggplot2::aes(x = NES, y = pathway_label, color = direction)
+) +
+  ggplot2::geom_vline(xintercept = 0, linetype = "dashed", color = "grey65") +
+  ggplot2::geom_segment(
+    ggplot2::aes(x = 0, xend = NES, yend = pathway_label),
+    linewidth = 1.1
+  ) +
+  ggplot2::geom_point(size = 3.5) +
+  ggplot2::scale_color_manual(
+    values = c("Enriched in Asthma" = "#315C96",
+               "Enriched in Control" = "#C76C59")
+  ) +
+  ggplot2::labs(
+    title = "Epithelial-related pathway enrichment in asthma",
+    subtitle = "GO Biological Process and Reactome | n = 31 | FDR < 0.05",
+    x = "Normalized enrichment score (NES)",
+    y = NULL,
+    color = "Enrichment direction",
+    caption = "Exploratory keyword-based selection from genome-wide GSEA results. Positive NES: Asthma; negative NES: Control."
+  ) +
+  ggplot2::theme_classic(base_size = 12) +
+  ggplot2::theme(
+    legend.position = "bottom",
+    axis.text.y = ggplot2::element_text(size = 10)
+  )
+
+# guardar png y pdf localmente antes de copiar a onedrive
+dir.create("results/gsea/figures", recursive = TRUE, showWarnings = FALSE)
+
+temporal <- tempfile(pattern = "gsea_")
+dir.create(temporal)
+
+for (extension in c("png", "pdf")) {
+  local <- file.path(temporal, paste0("07_epithelial_related_pathway_enrichment_n31.", extension))
+  destino <- file.path("results/gsea/figures", basename(local))
+
+  if (extension == "png") {
+    ggplot2::ggsave(local, p_epitelio, width = 12, height = 6, dpi = 300, device = ragg::agg_png, bg = "white")
+  } else {
+    ggplot2::ggsave(local, p_epitelio, width = 12, height = 6, device = grDevices::cairo_pdf, bg = "white")
+  }
+
+  stopifnot(file.copy(local, destino, overwrite = TRUE), file.size(destino) > 0)
+}
+
+unlink(temporal, recursive = TRUE)
+ 
