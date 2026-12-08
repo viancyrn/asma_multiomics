@@ -1,0 +1,7 @@
+model,analysis_group,n_genes,n_available,n_tested,n_with_fdr,significant_fdr05,upregulated,downregulated
+Primary model,Exploratory epithelial response,11,11,11,11,4,4,0
+Primary model,Structural epithelial barrier,17,17,17,17,3,3,0
+BAL-adjusted model,Exploratory epithelial response,11,11,11,11,2,2,0
+BAL-adjusted model,Structural epithelial barrier,17,17,17,17,0,0,0
+Age/sex-adjusted model,Exploratory epithelial response,11,11,11,11,5,4,1
+Age/sex-adjusted model,Structural epithelial barrier,17,17,17,17,3,3,0

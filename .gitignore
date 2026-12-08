@@ -41,4 +41,91 @@ rsconnect/
 # Participant-level metadata
 results/GSE201872_candidate_overview.csv
 results/eligible_methylation_candidates.rds
-results/multiomics_sample_manifest.csv
+results/selected_cohort.csv
+results/multiomics_sample_manifest.*
+
+# Large intermediate analysis files
+results/qc/
+results/pseudoalignment/
+data/references/
+data/raw_fastq/
+data/trimmed_fastq/
+*.rds
+
+# Temporary project files
+README_before_citations.md
+onedrive_sync_preview*
+results_inventory.txt
+results_analysis_inventory.txt
+results_script_paths.txt
+samples.txt
+samples_extra_n11.txt
+samples_n31.txt
+code/R/backups_before_*/
+
+# Private or participant-level metadata pending review
+data/metadata/*.csv
+data/metadata/*.xlsx
+data/metadata/*.tsv
+/code/R/12_export_presentation_tables.R
+
+# Documentacion local
+/README.html
+
+# Datos de metilacion descargados
+/data/dna_methylation/
+*.idat.gz
+*.sra
+
+# Tablas de metilacion de gran tamano
+/results/dna_methylation/differential_methylation/tables/26_differential_methylation_annotated_n29.csv
+/results/dna_methylation/qc/tables/provenance_probe_audit_final_n29.csv
+
+# Datos individuales de expresion y metadatos
+/results/gene_expression/*estimated_counts*.csv
+/results/gene_expression/*sample_metadata*.csv
+/results/gene_expression/*clinical_covariates*.csv
+/results/gene_expression/*eosinophil_metadata*.csv
+/results/gene_expression/*pca_and_salmon_qc*.csv
+/results/gene_expression/**/*outlier_qc_data*.csv
+
+# Datos individuales del control de calidad de RNA-seq
+/results/quality_control/tables/01_rnaseq_sample_correlation_n31.csv
+/results/quality_control/tables/02_rnaseq_correlation_summary_n31.csv
+/results/quality_control/tables/03_rnaseq_sample_qc_summary_n31.csv
+/results/quality_control/tables/04_rnaseq_qc_exclusion_decisions_n31.csv
+/results/quality_control/tables/11_salmon_pca_qc_n31.csv
+
+# Datos individuales de metilacion
+/results/dna_methylation/qc/tables/01_methylation_sample_manifest_n29.csv
+/results/dna_methylation/qc/tables/02_paired_cohort_exclusions.csv
+/results/dna_methylation/qc/tables/04_idat_file_manifest_n29.csv
+/results/dna_methylation/qc/tables/04b_idat_file_integrity_n29.csv
+/results/dna_methylation/qc/tables/05_raw_methylation_sample_qc_n29.csv
+/results/dna_methylation/qc/tables/11_methylation_pca_scores_n29.csv
+/results/dna_methylation/qc/tables/14_methylation_sample_correlation_n29.csv
+/results/dna_methylation/qc/tables/provenance_geo_sample_summary_n29.csv
+
+# Puntuaciones individuales de expresion
+/results/gsea/tables/25_cell_signature_scores_n29.csv
+/results/gsea/tables/28_pathway_expression_scores_n29.csv
+/results/epithelial_barrier/tables/09_significant_epithelial_genes_vst_zscores_n29.csv
+/results/epithelial_barrier/tables/11_persistent_genes_individual_expression_n29.csv
+
+# Datos individuales de la integracion multiomica
+/results/multiomics_integration/tables/09_multiomics_sample_map_n29.csv
+/results/multiomics_integration/tables/52_SYNM_paired_molecular_data_n29.csv
+/results/multiomics_integration/tables/56_SYNM_individual_cpg_beta_values_n29.csv
+
+# Resultados individuales de los analisis de sensibilidad
+/results/gene_expression/sensitivity/tables/21_hemoglobin_expression_bal_qc_n31.csv
+/results/gene_expression/sensitivity/tables/26_deseq2_cooks_by_sample.csv
+/results/gene_expression/sensitivity/tables/31_erythroid_score_per_sample.csv
+/results/gene_expression/sensitivity/tables/33_hemoglobin_abundance_n31.csv
+/results/gsea/sensitivity/tables/14_translation_score_depth_qc.csv
+
+# Documentacion privada pendiente de revision
+/DRY_LAB_JOURNAL.md
+/DRY_LAB_JOURNAL.pdf
+/commandos/
+

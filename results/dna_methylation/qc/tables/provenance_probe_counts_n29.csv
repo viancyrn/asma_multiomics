@@ -1,0 +1,9 @@
+stage,n_cpg,source
+Illumina 450K platform CpG IDs,482421,GPL13534 annotation
+Illumina EPIC platform CpG IDs,864935,GPL21145 annotation
+CpG IDs shared between platforms,451190,Intersection of GEO platform annotations
+Original publication after preprocessing,398186,Magnaye et al. (2022)
+Public GEO CpG union,61162,GSE201872 sample tables
+Public GEO CpGs shared across selected samples,61162,GSE201872 sample tables
+Local processed matrix n31,61161,Existing local RDS
+Local processed matrix subset to n29,61161,Final paired cohort

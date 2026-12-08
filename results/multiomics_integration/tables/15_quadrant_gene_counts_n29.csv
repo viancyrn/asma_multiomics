@@ -1,0 +1,13 @@
+model,quadrant,n_genes,rna_deg,methylation_significant,significant_both
+Age/sex-adjusted model,Higher methylation / Higher expression,2029,135,0,0
+Age/sex-adjusted model,Higher methylation / Lower expression,1924,86,0,0
+Age/sex-adjusted model,Lower methylation / Higher expression,1909,123,0,0
+Age/sex-adjusted model,Lower methylation / Lower expression,1822,84,0,0
+BAL-adjusted model,Higher methylation / Higher expression,1993,0,0,0
+BAL-adjusted model,Higher methylation / Lower expression,1704,0,0,0
+BAL-adjusted model,Lower methylation / Higher expression,2160,1,0,0
+BAL-adjusted model,Lower methylation / Lower expression,1827,0,0,0
+Primary model,Higher methylation / Higher expression,2049,130,0,0
+Primary model,Higher methylation / Lower expression,1896,78,1,0
+Primary model,Lower methylation / Higher expression,1941,113,0,0
+Primary model,Lower methylation / Lower expression,1798,75,0,0

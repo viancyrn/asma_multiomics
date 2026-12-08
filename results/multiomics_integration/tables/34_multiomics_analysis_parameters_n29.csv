@@ -1,0 +1,27 @@
+parameter,value
+Analysis type,Exploratory gene-centric multi-omics integration
+Final paired cohort,29
+Asthma participants,14
+Control participants,15
+Methylation platform,GPL13534 / Illumina HumanMethylation450K
+Filtered CpG input,61080
+Promoter definition,TSS200; TSS1500
+Promoter aggregation,Mean beta-value across unique available promoter CpGs per participant
+Statistical methylation scale,Log2 odds transformation of mean promoter beta-value
+Beta transformation epsilon,1e-06
+RNA-seq input,Existing DESeq2 results from the final matched cohort
+RNA-seq transformation,Variance-stabilizing transformation with blind = FALSE
+Gene matching,Unique gene symbols from platform and RNA-seq annotations
+Statistical models,"Primary, BAL-adjusted and age/sex-adjusted models"
+Multiple testing correction,Benjamini-Hochberg within differential and RNA-seq candidate association models; jointly across GO hypotheses
+Primary FDR threshold,0.05
+Exploratory FDR threshold,0.1
+RNA-seq candidate selection,"CLCA1, CST1, CEACAM21"
+Methylation candidate selection,SYNM: post-hoc selection based on significant differential promoter methylation in the primary model
+Promoter coverage sensitivity,"Descriptive comparison requiring at least 1, 2 or 3 available promoter CpGs"
+Functional annotation universe,Matched genes with available RNA-seq FDR and GO Biological Process annotation
+Functional annotation limitations,Exploratory overrepresentation analysis without explicit adjustment for promoter CpG coverage
+Individual-level associations,Spearman correlation and covariate-adjusted linear regression
+SYNM association analysis,Promoter methylation versus BAL eosinophils and paired SYNM expression
+SYNM p-value interpretation,Nominal p-values from exploratory post-hoc tests; no independent validation
+Interpretation,Opposite directions and individual-level associations do not establish causal epigenetic regulation

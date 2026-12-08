@@ -1,0 +1,4 @@
+model,gene_symbol,n_promoter_cpg,log2fc_rna,padj_rna,delta_m_promoter,delta_beta,padj_methylation,quadrant
+Primary model,SYNM,2,-0.11548062953460532,0.8771440768649184,0.3191537850726923,0.006423684722230514,0.041386749323252585,Higher methylation / Lower expression
+BAL-adjusted model,SYNM,2,0.35478466627662536,0.948149171830896,0.15170132388251575,0.006423684722230514,0.9998527928107419,Higher methylation / Higher expression
+Age/sex-adjusted model,SYNM,2,-0.143730976730905,0.8527047121858813,0.3190320735510476,0.006423684722230514,0.10216976644614342,Higher methylation / Lower expression

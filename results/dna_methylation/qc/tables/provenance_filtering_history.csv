@@ -1,0 +1,15 @@
+criterion,original_study,current_analysis
+450K and EPIC platform harmonization,Documented: combineArrays,Verify shared CpG IDs
+Sex chromosome removal,Documented: chromosomes X and Y excluded,Verified: 0 annotated X/Y probes in local input
+Cross-reactive probe removal,Documented: rmSNPandCH,Inherited; not independently reproduced
+SNP-associated probe removal,Documented: distance within 2 nucleotides; MAF > 0.05,Inherited; not independently reproduced
+Detection p-value filtering,Documented: p > 0.01 in more than 10% of samples,Recalculated from raw IDAT; p <= 0.01 in all samples
+Background correction,Documented,Retain original processed values
+ssNoob normalization,Documented,Retain original processed values
+Chip effect correction,ComBat described in publication,Status of public M-values requires verification
+Reduction to publicly available GEO probes,Exact selection criterion not established,Document discrepancy without assuming exclusion reasons
+Zero-variance filtering,Not explicitly documented,Verified and filtered: 0 probes with zero or invalid variance
+Minimum raw intensity filtering,No separate threshold documented,Detection above negative-control background; non-positive and non-finite total intensities excluded
+Bead-count filtering,Not explicitly documented,Not applied in the current workflow
+Non-finite M-values,Previous local filtering requires verification,Verified: cg06027620 previously absent with 18 missing values; 0 additional input probes with non-finite values
+Low biological methylation,No separate filter established,Do not exclude based only on low beta values

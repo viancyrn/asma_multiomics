@@ -1,740 +1,1626 @@
-# Multi-Omics Analysis of Asthma
-**Integrative analysis of RNA sequencing, DNA methylation, and clinical characteristics to investigate epithelial barrier-associated molecular changes in asthma.**
+# Transcriptional and epigenetic alterations in asthma
+
+**Exploratory multi-omics analysis of paired RNA sequencing, DNA methylation, and clinical data from the bronchial epithelium of participants with asthma and healthy controls.**
 
 ## Project overview
-The airway epithelium provides a physical and immunological barrier against inhaled allergens, pathogens, and environmental pollutants. Its function depends on intercellular junctions, cell adhesion, mucociliary clearance, mucus production, and coordinated immune responses. Alterations in these processes may contribute to airway inflammation and epithelial dysfunction in asthma (Loxham & Davies, 2017; Hellings & Steelant, 2020).
-DNA methylation is an epigenetic mechanism associated with transcriptional regulation. Integrating DNA methylation and gene expression measurements from the same participants allows potential relationships between epigenetic variation and asthma-associated transcriptional changes to be investigated.
-This project combines publicly available RNA-seq, DNA methylation, and clinical data, focusing on epithelial barrier-associated genes and inflammatory signaling pathways. Analyses were performed using R and Linux-based command-line tools, with emphasis on reproducibility, transparent sample selection, and biological interpretation.
+
+Asthma is a chronic inflammatory disease of the airways in which the bronchial epithelium plays an important role. In addition to providing a physical barrier against environmental exposures, epithelial cells contribute to mucociliary clearance, immune signaling, and airway homeostasis (Loxham & Davies, 2017; Hellings & Steelant, 2020).
+
+As these changes in epithelial function and cellular differentiation may be reflected in gene expression, I investigated trranscriptional differences between participants with asthma and healthy controls. I also explored whether these transccriptional differences came with changes in DNA methylation, an epigenetic mechanism of transcriptional regulation.
+
+So for this project, I used publicly available RNA sequencing, DNA methylation, and clinical data from the same study participants. I combined genome-wide analyses together with a more focused investigation of epithelial barrier-related genes and biological processes involved.
+
+This Git repository documents the computational workflows, analytical methods and main findings. All analyses were conducted using Bash and R, and are meant to be reproducible.
 
 ### Research question
-**Are DNA methylation changes associated with altered expression of epithelial barrier-related genes in asthma compared with healthy controls?**
 
-### Research objectives
-1. Characterize the clinical and molecular differences between participants with asthma and healthy controls.
-2. Identify differentially expressed genes and enriched biological pathways associated with asthma.
-3. Investigate differential DNA methylation, particularly in epithelial barrier-related genes.
-4. Explore associations between DNA methylation and gene expression using matched multi-omics samples.
-The study is observational and exploratory. Associations between molecular measurements are not interpreted as evidence of causality or directly measured epithelial permeability.
+Which transcriptional changes are associated with the asthmatic bronchial epithelium and how are these changes related to DNA methylation?
 
-## Research rationale and development of the analysis
-### Initial hypothesis
-Based on the reported involvement of epithelial barrier dysfunction in asthma, I hypothesized that DNA methylation variation might be associated with altered expression of epithelial barrier-related genes in participants with asthma compared with healthy controls.
+**Research objectives**
 
-### Development of the research questions
-The analysis was organized around a series of questions that developed during the project.
-**1. Are participants with asthma and healthy controls clinically and technically comparable?**
-Before examining molecular differences, I first explored the available metadata to identify participants with matching RNA-seq and DNA methylation samples. This included checking clinical characteristics, methylation platforms, smoking status, BMI, and recruitment source.
-The initial selection contained 20 participants. However, because the relatively small sample size could limit the statistical power of the molecular analyses, the cohort was later expanded to 31 matched participants. The expanded cohort was used for the primary molecular analyses.
-**2. Which genes show differential expression in asthma?**
-The RNA-seq analysis was initially performed at the genome-wide level rather than restricting the analysis to selected epithelial genes.
-This was important because I wanted to understand the overall transcriptional differences between asthma and control samples before interpreting individual barrier-related genes.
-Differential expression analysis was therefore performed using DESeq2, adjusting for recruitment source and subsequently for age and sex.
-**3. Are the expression differences associated with specific biological pathways?**
-After identifying differentially expressed genes, I wanted to investigate whether the observed differences represented coordinated biological processes rather than changes in isolated genes.
-GSEA was used to examine inflammatory responses, cellular organization, protein synthesis, and epithelial-associated processes.
-The initial enrichment results highlighted strong immune-related transcriptional patterns. This led to a more targeted examination of epithelial differentiation, ciliary organization, and junction-associated pathways.
-**4. Do structural epithelial genes show a consistent expression pattern?**
-A broader literature-informed epithelial gene panel was initially examined to identify genes potentially related to epithelial organization, inflammation, and secretory activity.
-However, these genes represented different biological functions. To distinguish structural epithelial components from broader inflammatory and secretory responses, I subsequently focused on a narrower panel of 17 genes.
-The structural panel included six tight-junction-associated genes, six cell-adhesion-associated genes, and five epithelial differentiation-associated genes.
-This analysis was exploratory, and the development and classification of the panel were documented to distinguish literature-based selection from subsequent data-informed decisions.
-**5. Are the transcriptional changes associated with DNA methylation differences?**
-The next question was whether the observed expression differences could be related to DNA methylation.
-Differential methylation analysis was first performed across the available CpG sites. Subsequently, methylation-expression associations were examined using matched measurements from the same participants.
-A targeted analysis focused on structural epithelial genes with eligible CpG measurements, while a separate exploratory analysis investigated selected CpG-gene associations.
-The aim was to identify statistical associations consistent with possible epigenetic regulation, rather than to demonstrate causality.
-**6. How robust are the findings to potential confounding and technical variation?**
-Throughout the analysis, I considered factors that could influence the results, including recruitment source, age, sex, sequencing depth, and atypical RNA-seq expression signatures.
-For this reason, primary analyses were compared with additional models and sample-exclusion sensitivity analyses.
-These comparisons were used to distinguish findings that remained relatively consistent across analytical choices from associations that depended on model specification or sample inclusion.
+1.  Characterize the clinical and demographic characteristics of participants with asthma and healthy controls.
+2.  Identify deferentially expressed genes and enriched biological pathways associated with asthma.
+3.  Investigate DNA methylation differences between asthma and control samples.
+4.  Explore epithelial barrier-related genes and associations between DNA methylation and gene expression.
 
-### Overall analytical approach
-The analyses were interpreted in a hierarchical manner, beginning with the primary genome-wide comparisons and moving toward more targeted exploratory investigations.
-The primary analyses established the main asthma-associated transcriptional and methylation patterns. Secondary models evaluated demographic adjustment, while sensitivity analyses investigated technical and sample-related influences.
-The epithelial gene-panel analysis, targeted pathway selection, equivalence assessment, and CpG-expression integration were considered exploratory components intended to investigate the original biological hypothesis in greater detail.
-This structure is important because the statistical significance of a selected gene or pathway does not necessarily establish its biological function, and associations between DNA methylation and RNA expression do not directly demonstrate epigenetic regulation.
+This is an exploratory and observational study and its findings should not be seen as proof of causality neither as direct measurements of epithelial barrier dysfunction.
 
-### Summary of the findings in relation to the initial hypothesis
-The RNA-seq analysis identified asthma-associated transcriptional differences, including genes involved in inflammatory responses and epithelial-associated processes.
-GSEA revealed positive enrichment of immune-related and keratinization-associated pathways, alongside negative enrichment of several ciliary and microtubule-related processes.
-Within the structural epithelial panel, CDH26, SCEL, and KRT18 were significantly differentially expressed, while the selected canonical tight-junction genes did not show significant genome-wide differential expression.
-The DNA methylation analysis did not identify CpGs significant at FDR < 0.05. Furthermore, the targeted methylation-expression analysis did not identify significant associations after multiple-testing correction.
-Together, these findings provide evidence for asthma-associated differences in epithelial-related transcriptional programs, but they do not provide robust evidence that DNA methylation differences explain the observed expression changes in the selected structural genes.
-The original hypothesis therefore remains unresolved rather than confirmed. The results suggest that epithelial differentiation, cellular organization, and inflammatory signaling may be more informative transcriptional features of this cohort than a uniform change in canonical tight-junction gene expression.
-Further investigation would require improved methylation coverage, larger study populations, cell-type-resolved molecular data, and direct functional measurements of the epithelial barrier.
+## **Academic reason**
 
-## 1. Datasets and study design
+The project is part of an individual research assignment that was conducted as part of the MSc Medical Epigenomics programme at Radboud University Nijmegen, during a research stay at the Institute of Human Genetics, Pontificia Universidad Javeriana in Bogotá, Colombia.
+
+-   **Research group:** EpiLab — Epigenética y Regulación Transcripcional
+-   **Research supervisor:** Dr. Daniel Mauricio González Cubides
+-   **Radboud University supervisor and examiner:** Dr. Klaas Mulder
+-   **Researcher:** Viancy Verhoeven
+-   **Project period:** October–December 2026
+
+## 1. Data sets and study design
+
 ### Data sources
-Publicly available datasets were retrieved from the NCBI Gene Expression Omnibus (GEO) using GEOquery (Davis & Meltzer, 2007). The original dataset study was published by Magnaye et al. (2022).
+
+The original investigation was conducted by Magnaye et al. (2022) and investigated airway epithelial DNA methylation in relation to asthma and maternal asthma. The Gene Expression Omnibus database (GEO) was used to extract their publicly available RNA sequencing and DNA methylation data sets using GEOquery (Davis & Meltzer, 2007). Clinical and associated metadata were also accessed, while at the same time the sequencing reads were retrieved for further processing using the same method.
 
 | Accession | Data type |
-|---|---|
+|------------------------------------|------------------------------------|
 | [GSE201872](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE201872) | DNA methylation and clinical metadata |
 | [GSE201955](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE201955) | RNA-seq and associated metadata |
 | [GSE210843](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE210843) | GEO SuperSeries linking the molecular datasets |
 
-The repository documents the analysis and derived results.
-The original datasets remain available through GEO, while larger sequencing files and reference resources are maintained separately from the main repository.
+The key advantage of the data published by the original investigators was the availability of matched molecular measurements from bronchial epithelial brushing samples in combination with the clinical information from the same participants.
 
 ### Metadata exploration and eligibility
+
 The methylation dataset contained 142 samples measured using two Illumina platforms.
 
-| Platform | Asthma | Control | Total |
-|---|---:|---:|---:|
-| GPL13534 (450K) | 71 | 41 | 112 |
-| GPL21145 (EPIC) | 25 | 5 | 30 |
-| **Total** | **96** | **46** | **142** |
+| Platform        | Asthma | Control |   Total |
+|-----------------|-------:|--------:|--------:|
+| GPL13534 (450K) |     71 |      41 |     112 |
+| GPL21145 (EPIC) |     25 |       5 |      30 |
+| **Total**       | **96** |  **46** | **142** |
 
-Only GPL13534 samples were considered for the primary analysis to avoid combining different methylation platforms. Eligible participants were required to have BMI < 30 kg/m² and to be current non-smokers.
-These criteria resulted in **41 eligible methylation candidates**, comprising 23 participants with asthma and 18 controls.
-Participant identifiers were matched between methylation and RNA-seq metadata. Recruitment source, asthma status, demographic variables, and sample correspondence were examined before cohort selection.
-The initial matched cohort contained 20 participants, selected using a fixed random seed to balance asthma and control groups within ABRIDGE and CABFIR. The analysis was subsequently expanded to 31 matched participants to improve statistical power.
-The expanded cohort was used as the primary study population for the molecular analyses.
+Only GPL13534 samples were considered for the primary analysis to avoid combining different methylation platforms. Eligible participants were required to:
+
+-   Have a DNA methylation sample measured using GPL13534.
+-   Have a BMI below 30 kg/m².
+-   Be current non-smokers.
+-   Have corresponding RNA-seq data available for the paired molecular analyses.
+
+The first three criteria resulted in **41 eligible methylation candidates**, comprising 23 participants with asthma and 18 controls.
+
+Participant identifiers were subsequently matched between the methylation and RNA-seq metadata. Recruitment source, asthma status, demographic variables, and sample correspondence were examined before cohort selection.
+
+Of the 41 eligible methylation candidates, 37 could be matched to corresponding RNA-seq data.
+
+ROLD was excluded as it lacked eligible controls, which would make it difficult to distinguish recruitment-associated effects from asthma-associated effects.
+
+### Initial cohort selection and subsequent expansion
+
+Initially, I selected a cohort of 20 participants using a fixed random seed (`set.seed(2026)`) to obtain an equal representation of participants with asthma and healthy controls within both ABRIDGE and CABFIR.
+
+However, as I became more familiar with the available data and the computational workflow, I realized that I could include all 31 eligible matched participants from these two recruitment cohorts while maintaining the original eligibility criteria.
+
+The cohort was therefore expanded to improve the statistical power of the downstream analyses.
+
+| Recruitment cohort | Asthma | Control |  Total |
+|--------------------|-------:|--------:|-------:|
+| ABRIDGE            |      8 |       6 |     14 |
+| CABFIR             |      7 |      10 |     17 |
+| **Total**          | **15** |  **16** | **31** |
+
+As recruitment source and methylation batch were directly linked, it was not possible to distinguish their individual effects in the statistical analysis.
 
 ### Final study cohort
-| Recruitment cohort | Asthma | Control | Total |
-|---|---:|---:|---:|
-| ABRIDGE | 8 | 6 | 14 |
-| CABFIR | 7 | 10 | 17 |
-| **Total** | **15** | **16** | **31** |
 
-ROLD was excluded because it lacked eligible controls. Recruitment source and methylation batch were confounded and therefore could not be estimated independently.
-The sample mapping is stored in [`data/metadata/multiomics_canonical_sample_mapping_n31.csv`](data/metadata/multiomics_canonical_sample_mapping_n31.csv).
+During RNA-seq quality control, two samples showed characteristics that made me question their suitability for the downstream analyses.
 
-### Study design workflow
-The diagram uses conventional flowchart notation: rounded terminal nodes for the start and end, cylinders for data repositories, parallelograms for data inputs and outputs, rectangles for analyses, and diamonds for eligibility decisions.
+These were:
 
-```mermaid
-flowchart TD
-    A([Start: multi-omics study])
-    B[(GEO datasets)]
-    C["Extract and harmonize clinical metadata"]
-    D{"GPL13534, BMI < 30, non-smoker?"}
-    E[/"41 eligible methylation candidates"/]
-    F["Exclude ineligible samples"]
-    G["Match methylation and RNA-seq participant IDs"]
-    X[/"37 matched participants: 21 asthma, 16 controls"/]
-    H{"ABRIDGE or CABFIR?"}
-    I["Exclude ROLD participants"]
-    J[/"Final cohort: n = 31 — 15 asthma, 16 controls"/]
-    K["RNA-seq analysis"]
-    L["DNA methylation analysis"]
-    M["Exploratory multi-omics integration"]
-    N([Biological interpretation])
+-   **SRR19020907:** substantial read loss during preprocessing, relatively low sequencing depth, and reduced sample-to-sample correlation.
+-   **SRR19020966:** an atypical hemoglobin-associated expression profile and reduced sample-to-sample correlation.
 
-    A --> B --> C --> D
-    D -->|Yes| E --> G --> X --> H
-    D -->|No| F
-    H -->|Yes| J
-    H -->|No| I
-    J --> K
-    J --> L
-    K --> M
-    L --> M
-    M --> N
+Following further quality assessment and discussion with my supervisor, both samples were excluded from the final molecular analyses.
 
-    classDef data fill:#DFEAF7,stroke:#4675B2,color:#163B58
-    classDef process fill:#E6F2EA,stroke:#47855B,color:#20482C
-    classDef decision fill:#FFF1D6,stroke:#C68A24,color:#694A11
+As I wanted to maintain the correspondence between the RNA-seq and DNA methylation data, the methylation samples of these same two participants were also excluded.
 
-    class B,E,X,J data
-    class C,F,G,I,K,L,M process
-    class D,H decision
-```
+| Cohort                        | Asthma | Control | Total |
+|-------------------------------|-------:|--------:|------:|
+| Initially selected cohort     |     10 |      10 |    20 |
+| Expanded cohort               |     15 |      16 |    31 |
+| Final cohort after RNA-seq QC |     14 |      15 |    29 |
+
+The **final study population consisted of 29 matched participants**, including 14 participants with asthma and 15 healthy controls.
+
+The original n = 31 analyses were used to investigate the influence of the two atypical samples and to document the development of the analysis.
+
+The sample-exclusion decision was made following exploratory quality control and was therefore not based on a previously established exclusion criterion.
+
+### Corresponding scripts
+
+-   [`01_download_metadata.R`](code/R/01_download_metadata.R)
+-   [`02_rnaseq_metadata.R`](code/R/02_rnaseq_metadata.R)
+-   [`05_rnaseq_sample_qc.R`](code/R/05_rnaseq_sample_qc.R)
+
+The participant-level sample manifests and corresponding clinical information are retained locally.
 
 ## 2. Clinical exploratory data analysis
-### Objective and statistical methods
-Clinical exploratory data analysis (EDA) was performed to characterize demographic variables, airway inflammation, and pulmonary function.
-The available variables included age, sex, BMI, fractional exhaled nitric oxide (FeNO), total serum IgE, blood eosinophils, bronchoalveolar lavage (BAL) eosinophils and neutrophils, FEV1, FVC, and FEV1/FVC.
-Continuous variables were summarized using descriptive statistics and visualized using boxplots with individual observations. Group differences were assessed using two-sided Wilcoxon rank-sum tests, with Benjamini–Hochberg (BH) adjustment for multiple testing.
-Selected inflammatory biomarkers were also evaluated in relation to pulmonary function using Spearman correlations.
 
-### Clinical distributions
-![Clinical biomarker and lung-function distributions](results/figures/08_clinical_distributions_n31.png)
-*Figure 1. Clinical biomarker and pulmonary function distributions in the expanded cohort (n = 31). Individual observations are displayed alongside group distributions.*
-![Airway inflammation and pulmonary function](results/figures/09_inflammation_lung_function_n31.png)
-*Figure 2. Exploratory associations between inflammatory biomarkers and pulmonary function.*
+Before continuing with the molecular analyses, I wanted to get a better understanding of the clinical characteristics of the selected participants and the differences between the asthma and control groups.
 
-### Clinical findings
-The original n = 20 clinical analyses represented an earlier stage of the project. In that cohort, FeNO and BAL eosinophils were higher in asthma after multiple-testing correction. Those initial p-values were not extrapolated to the expanded cohort.
-In the expanded cohort (n = 31), FeNO was significantly higher in participants with asthma (median 38 ppb, IQR 17.5–72.5; n = 15) than in controls (median 12 ppb, IQR 9.5–14.25; n = 16).
-The difference remained significant after Benjamini–Hochberg correction (adjusted p = 0.000970; two-sided Wilcoxon rank-sum test).
-These findings are consistent with greater airway inflammatory activity in the asthma group.
-Clinical differences provide important context for interpreting transcriptomic and methylation findings. However, they cannot independently establish epithelial barrier dysfunction.
+The clinical exploratory data analysis included demographic characteristics, inflammatory biomarkers, and pulmonary-function measurements.
 
-## 3. RNA sequencing analysis
-### Processing and quantification
-RNA-seq data were processed using a reproducible workflow implemented in Bash.
-Initial sequencing quality was evaluated using FastQC (Andrews, 2010), and reports were summarized using MultiQC (Ewels et al., 2016).
-Reads were processed using fastp (Chen et al., 2018) and Cutadapt (Martin, 2011), followed by post-trimming quality assessment.
-Transcript abundance was quantified using Salmon (Patro et al., 2017) with a decoy-aware reference index based on Ensembl GRCh38 release 115.
-Transcript-level estimates were imported and summarized at gene level using tximport (Soneson et al., 2015).
+### Demographic and clinical characteristics
 
-### RNA-seq workflow
-The workflow illustrates the main processing and analysis steps, including the input and output files required at each stage.
-```mermaid
+The variables investigated included:
+
+| Category | Measurements |
+|------------------------------------|------------------------------------|
+| Demographic characteristics | Age, sex, BMI |
+| Clinical background | Asthma status, maternal asthma, recruitment source |
+| Inflammatory biomarkers | FeNO, total IgE, BAL eosinophils, BAL neutrophils, blood eosinophils |
+| Pulmonary function | FVC, FEV1, FEV1 (% predicted), FEV1/FVC |
+
+Continuous variables were summarized using the median and interquartile range, while categorical variables were summarized using frequencies and percentages.
+
+The demographic and clinical characteristics were first evaluated for the expanded cohort of 31 participants and subsequently updated to represent the final cohort of 29 participants.
+
+-   [Demographic and clinical characteristics of the final cohort](results/clinical_eda/tables/14_table1_demographic_clinical_characteristics_n29.csv)
+-   [Comparison of the initial and final cohorts](results/clinical_eda/tables/16_table1_cohort_comparison_n31_n29.csv)
+
+### Statistical comparisons
+
+The differences in clinical measurements between participants with asthma and healthy controls were investigated using two-sided Wilcoxon rank-sum tests.
+
+Benjamini-Hochberg correction was applied to account for multiple clinical comparisons.
+
+In addition to comparing the two clinical groups, I also investigated whether inflammatory biomarkers were associated with pulmonary function within the participants with asthma.
+
+For this, Spearman correlations were calculated between FeNO or BAL eosinophils and FEV1/FVC.
+
+### Clinical observations
+
+The clinical analyses indicated differences in inflammatory characteristics between participants with asthma and healthy controls, particularly in FeNO and BAL eosinophils.
+
+![Clinical characteristics](results/clinical_eda/figures/08_clinical_distributions_n31.png)
+
+*Clinical and inflammatory characteristics of the expanded cohort before RNA-seq sample-level quality control (n = 31).*
+
+As BAL eosinophils are related to airway inflammation and could also contribute to the observed differences in the molecular data, I decided to investigate their influence on the downstream differential gene expression and DNA methylation analyses.
+
+An additional statistical model accounting for BAL eosinophil percentages was therefore included alongside the primary recruitment-adjusted model.
+
+However, as eosinophilic inflammation is also part of asthma biology, I did not consider the BAL-adjusted model a replacement for the primary model. Instead, it was used to investigate how the estimated asthma-associated molecular differences changed after accounting for this clinical characteristic.
+
+### Corresponding script and outputs
+
+-   [`03_clinical_eda.R`](code/R/03_clinical_eda.R)
+-   [Clinical exploratory data analysis](results/clinical_eda/)
+-   [Clinical statistical comparisons](results/clinical_eda/tables/10_clinical_biomarker_statistics_n31.csv)
+-   [Inflammatory biomarkers and pulmonary function](results/clinical_eda/tables/11_clinical_inflammation_correlations_n31.csv)
+
+## 3. RNA sequencing data analysis
+
+### RNA-seq preprocessing workflow
+
+The raw sequencing reads were obtained from the Sequence Read Archive using the SRA Toolkit.
+
+As I had previously performed a smaller pilot RNA-seq analysis, I was able to reuse several of the scripts that I had developed during this pilot. However, some adjustments were necessary to accommodate the characteristics of the selected sequencing libraries and the computational resources available to me.
+
+The RNA-seq workflow consisted of:
+
+1.  Downloading the selected SRA files using `prefetch`.
+2.  Converting the SRA files to FASTQ using `fasterq-dump`.
+3.  Performing initial quality control using FastQC.
+4.  Processing and trimming the reads using fastp and Cutadapt.
+5.  Repeating quality control after trimming.
+6.  Quantifying transcript abundances using Salmon.
+7.  Importing transcript-level abundance estimates into R using tximport.
+8.  Performing sample-level RNA-seq quality control.
+9.  Assessing differential gene expression using DESeq2.
+
+``` mermaid
 flowchart TD
     A([Start: RNA-seq analysis])
-    B[/"Raw reads: FASTQ.gz"/]
-    C["FastQC: initial read quality"]
-    D["fastp and Cutadapt: read preprocessing"]
-    E[/"Processed reads: FASTQ.gz"/]
-    F["FastQC / MultiQC: post-trimming QC"]
-    G[/"QC reports: HTML, ZIP, TSV"/]
-    H["Salmon: transcript quantification"]
-    R[/"Decoy-aware Salmon index"/]
-    I[/"Transcript estimates: quant.sf"/]
-    T[/"Transcript-to-gene mapping"/]
-    J["tximport: gene-level summarization"]
-    K[/"Gene-level counts: RDS"/]
-    L["Sample QC and PCA"]
-    U[/"Matched sample metadata: CSV"/]
-    M["DESeq2: differential expression"]
-    N[/"DE results: CSV and RDS"/]
-    O["GSEA: pathway analysis"]
-    P["Targeted epithelial gene analysis"]
-    Q([Transcriptomic interpretation])
-    A --> B --> C --> D --> E --> F
-    F --> G
-    F --> H
-    R --> H
-    H --> I --> J
-    T --> J
-    J --> K --> L --> M --> N
-    U --> M
-    N --> O --> Q
-    N --> P --> Q
+    B[/"SRA sequencing data"/]
+    C["prefetch and fasterq-dump"]
+    D[/"Raw FASTQ files"/]
+    E["FastQC and MultiQC"]
+    F["fastp and Cutadapt"]
+    G[/"Processed FASTQ files"/]
+    H["Post-trimming quality control"]
+    I["Salmon transcript quantification"]
+    J[/"Transcript abundance estimates"/]
+    K["tximport: gene-level summarization"]
+    L["Sample-level RNA-seq QC"]
+    M[/"Final RNA-seq cohort: n = 29"/]
+    N["DESeq2 differential expression"]
+    O[/"Differential expression results"/]
+    P([Functional and multi-omics analyses])
+    A --> B --> C --> D --> E --> F --> G
+    G --> H --> I --> J --> K --> L --> M --> N --> O --> P
 ```
+
+### Read preprocessing and quality control
+
+The selected RNA-seq libraries consisted of relatively short single-end sequencing reads.
+
+During initial quality control, adapter and primer sequences were identified in several of the libraries. I therefore evaluated different trimming approaches to remove these sequences without unnecessarily discarding large numbers of reads.
+
+The maximum retained read length was standardized to 50 bp using fastp. Cutadapt was subsequently used to target the remaining P5, P7, and TruSeq reverse-complement sequences.
+
+| Tool     | Parameter                    | Selected value |
+|----------|------------------------------|----------------|
+| fastp    | Maximum retained read length | 50 bp          |
+| fastp    | Worker threads               | 2              |
+| Cutadapt | Minimum adapter overlap      | 18 bp          |
+| Cutadapt | Maximum error rate           | 0.10           |
+| Cutadapt | Minimum retained read length | 31 bp          |
+| Cutadapt | Worker threads               | 2              |
+
+The final trimming strategy allowed reads containing adapter sequences to be retained as long as their remaining length was at least 31 bp.
+
+FastQC and MultiQC were used before and after preprocessing to evaluate the changes in read quality, adapter content, sequence composition, and read-length distributions.
+
+Although the adapter-related quality-control failures were addressed, some differences in read retention remained between the samples.
+
+In particular, SRR19020907 showed considerable read loss, which was taken into consideration during the subsequent sample-level quality assessment.
+
+### Transcript quantification using Salmon
+
+Transcript abundances were estimated using Salmon version 2.8.0 (Patro et al., 2017).
+
+I decided to use a full decoy-aware reference index to reduce potentially incorrect assignments of reads originating from genomic regions with sequence similarities to annotated transcripts.
+
+The reference was constructed using the Ensembl release 115 human reference transcriptome and primary genome assembly (GRCh38).
+
+| Reference index parameter |   Value |
+|---------------------------|--------:|
+| Ensembl release           |     115 |
+| Reference genome          |  GRCh38 |
+| K-mer length              |      21 |
+| Minimizer length          |      15 |
+| Decoy sequences           |     194 |
+| Total indexed sequences   | 315,988 |
+
+As the sequencing reads were relatively short, a k-mer length of 21 was selected.
+
+Due to the size of the reference index and the limited RAM available on my personal laptop, transcript quantification was performed on my supervisor's computer through a remote SSH connection.
+
+The samples were processed sequentially using four threads per sample.
+
+As the libraries consisted of single-end reads, the following fragment-length parameters were included:
+
+-   Mean fragment length: `--fldMean 250`
+-   Standard deviation: `--fldSD 25`
+
+These fragment-length assumptions were not independently validated for the selected libraries.
+
+Transcript quantification was successfully completed for all 31 samples, with Salmon-reported mapping percentages ranging from **78.26% to 86.12%**.
+
+### Gene-level summarization using tximport
+
+The transcript-level abundance estimates generated by Salmon were imported into R using tximport (Soneson et al., 2015).
+
+A transcript-to-gene mapping was constructed using the corresponding Ensembl reference annotation.
+
+The transcript abundance estimates were subsequently summarized at gene level while retaining estimated counts, abundances, and effective transcript lengths.
+
+``` r
+txi <- tximport::tximport(
+  files = archivos,
+  type = "salmon",
+  tx2gene = tx2gene,
+  countsFromAbundance = "no"
+)
+```
+
+The initial gene-level matrix contained 38,678 gene features across the 31 participants.
+
 ### RNA-seq quality control
-Salmon quantification was completed for all 31 samples.
-Quality control examined mapped fragment counts, sample-level expression distributions, principal component analysis (PCA), and possible influences of sequencing depth.
+
+Before continuing with differential gene expression analysis, I wanted to investigate the overall structure of the transcriptomic data and whether individual samples showed expression patterns that differed considerably from the other samples.
+
+Sample-level quality control included:
+
+-   Salmon mapping percentages and library characteristics.
+-   Normalized gene expression distributions.
+-   Principal component analysis using variance-stabilized expression values.
+-   Associations between sequencing depth and principal components.
+-   Pairwise Spearman correlations between samples.
+-   Median sample-to-sample Spearman correlations.
+
+During the initial exploratory analysis, an association was observed between sequencing depth and PC3, suggesting that part of the variation could be related to technical characteristics rather than asthma status alone.
+
 Two samples required particular attention:
-- **SRR19020907:** substantial read loss during preprocessing and comparatively low sequencing depth.
-- **SRR19020966:** atypical hemoglobin/erythroid expression signature.
-Both samples were retained in the primary model and evaluated through sensitivity analyses.
-![RNA-seq outlier quality control](results/gene_expression/figures/52_rnaseq_outlier_qc_final_n31.png)
-*Figure 3. RNA-seq quality-control assessment. PCA was performed using variance-stabilized expression values, while additional analyses examined sequencing depth and atypical expression signatures.*
-The analyses suggested an association between sequencing depth and PC3. This indicates that part of the observed variation may be related to technical characteristics rather than asthma status alone.
-The two atypical samples were therefore examined in sensitivity analyses instead of being automatically excluded from the primary dataset.
+
+| Sample | Median Spearman correlation | Additional observations |
+|------------------------|-----------------------:|------------------------|
+| SRR19020907 | 0.887 | Substantial read loss and relatively low sequencing depth |
+| SRR19020966 | 0.848 | Atypical hemoglobin-associated expression signature |
+
+For SRR19020966, approximately 4.589% of the estimated counts were associated with hemoglobin-related genes, compared with a median of approximately 0.00115% across the remaining samples.
+
+I initially retained both samples and investigated their influence through sensitivity analyses rather than immediately excluding them.
+
+Following further sample-level quality assessment, I applied an exploratory median Spearman correlation cutoff of 0.90.
+
+Both samples fell below this cutoff and were subsequently excluded after considering the additional quality-control observations. This decision was also discussed with my supervisor.
+
+The final RNA-seq analysis was therefore performed using the remaining 29 participants.
+
+The quality-control cutoff was selected during the exploratory analysis and should not be considered a pre-registered exclusion criterion.
 
 ### Differential expression analysis
-Differential expression was assessed using DESeq2 (Love et al., 2014).
-The primary design accounted for recruitment source, while a secondary model additionally adjusted for age and sex.
-| Analysis | Statistical design |
-|---|---|
-| Primary model | `~ recruitment_source + rnaseq_group` |
-| Secondary model | `~ recruitment_source + age + sex + rnaseq_group` |
-| Sensitivity analyses | Alternative sample inclusion and model comparisons |
-The primary model tested **17,103 Ensembl gene features** and identified **99 differentially expressed features at FDR < 0.05**.
-Of these, 83 showed higher expression in asthma and 16 showed higher expression in controls.
-The secondary age- and sex-adjusted model identified 63 significant features.
-![Differential expression MA plot](results/gene_expression/figures/01_deseq2_ma_plot_n31.png)
-*Figure 4. MA plot showing log2 fold changes in relation to average normalized gene expression for the primary asthma-versus-control comparison.*
-![Differential expression volcano plot](results/gene_expression/figures/02_deseq2_volcano_n31.png)
-*Figure 5. Differential expression in asthma versus controls. Each point represents an Ensembl gene feature. Statistical significance was evaluated using Benjamini–Hochberg-adjusted p-values.*
 
-### Differentially expressed genes
-The strongest asthma-associated expression signals included **CLCA1** and **CST1**, with large positive log2 fold changes.
-Other significant features included ZNF467, ANO7, PHACTR3, FLNC, FA2H, TCIM, and B3GNT6.
-Several genes potentially relevant to airway epithelial biology were also identified, including CDH26, SCEL, KRT18, NOS2, and B3GNT6.
-These findings indicate substantial transcriptomic differences between participants with asthma and healthy controls.
-However, changes in RNA abundance do not independently establish altered protein abundance, cellular localization, epithelial permeability, or causal regulation.
+Differential gene expression was assessed using DESeq2 (Love et al., 2014).
+
+The primary model accounted for recruitment source, as the participants originated from two different recruitment cohorts.
+
+In addition to the primary model, I wanted to investigate whether the observed transcriptional differences were maintained after accounting for BAL eosinophils or demographic characteristics.
+
+For this, three statistical models were evaluated.
+
+| Analysis | Statistical design |
+|------------------------------------|------------------------------------|
+| Primary model | `~ recruitment_source + rnaseq_group` |
+| BAL-adjusted model | `~ recruitment_source + bal_eos_pct + rnaseq_group` |
+| Age/sex-adjusted model | `~ recruitment_source + age + sex + rnaseq_group` |
+
+Before model fitting, genes were retained if they had at least 10 counts in at least as many samples as the size of the smallest clinical group (n = 14). Control was used as the reference group, and statistical significance was evaluated using Benjamini-Hochberg-adjusted p-values.
+
+### Differential expression results
+
+The final analysis evaluated 17,183 gene features across the 29 included participants.
+
+| Statistical model      | Significant gene features (FDR \< 0.05) |
+|------------------------|----------------------------------------:|
+| Primary model          |                                     781 |
+| BAL-adjustFed model    |                                       8 |
+| Age/sex-adjusted model |                                     834 |
+
+What I found particularly interesting was the considerable reduction in the number of statistically significant genes after accounting for BAL eosinophil percentages.
+
+This suggests that the estimated asthma-associated transcriptional differences are sensitive to adjustment for this inflammatory characteristic.
+
+However, this reduction does not establish that BAL eosinophils are responsible for all of these transcriptional differences. Adjustment can influence both the estimated effects and their statistical uncertainty.
+
+![Primary differential gene expression](results/gene_expression/figures/04_deseq2_volcano_primary_n29.png)
+
+*Differential gene expression between participants with asthma and healthy controls in the primary recruitment-adjusted model.*
+
+![BAL-adjusted differential gene expression](results/gene_expression/figures/05_deseq2_volcano_bal_adjusted_n29.png)
+
+*Differential gene expression after additional adjustment for BAL eosinophil percentages.*
+
+![Age and sex-adjusted differential gene expression](results/gene_expression/figures/06_deseq2_volcano_age_sex_adjusted_n29.png)
+
+*Differential gene expression after additional adjustment for age and sex.*
+
+The volcano plots were generated separately for each statistical model and label the most significantly upregulated and downregulated genes.
+
+### Genes significant across all three statistical models
+
+To further investigate the influence of covariate adjustment, I compared the differential gene expression results across the three models.
+
+Three genes remained significantly upregulated in asthma across all three models:
+
+| Gene | Protein | Biological context |
+|------------------------|------------------------|------------------------|
+| **CLCA1** | Chloride channel accessory 1 | Mucus production and secretory epithelial responses |
+| **CST1** | Cystatin SN | Protease inhibition and airway epithelial inflammatory responses |
+| **CEACAM21** | CEA cell adhesion molecule 21 | Cell-surface-associated protein with less well-characterized relevance to asthma |
+
+![Persistent differentially expressed genes](results/epithelial_barrier/figures/05_persistent_genes_effect_comparison_n29.png)
+
+*Comparison of differential expression estimates for CLCA1, CST1, and CEACAM21 across the three statistical models.*
+
+CLCA1 was particularly interesting because of its established association with asthma and mucus-related epithelial responses.
+
+The persistent upregulation of these three genes provided a reason to investigate their biological context and whether sufficient DNA methylation measurements were available to explore possible epigenetic associations.
 
 ### Gene annotation considerations
+
 Differential expression was tested at the Ensembl gene-identifier level.
-Subsequent annotation revealed that distinct Ensembl identifiers can map to the same gene symbol, including CEACAM21, OCLN, and TJP1.
-Consequently, the number of significantly differentially expressed features does not necessarily equal the number of unique gene symbols.
+
+As distinct Ensembl identifiers can map to the same gene symbol, the number of significant gene features does not necessarily correspond to the number of unique gene symbols.
+
 Ambiguous mappings were not resolved by automatically selecting the feature with the lowest adjusted p-value.
-These mappings require verification against the corresponding Ensembl reference annotation when interpreting individual genes.
+
+For analyses requiring unique gene symbols, ambiguous mappings were evaluated separately or excluded according to the requirements of the corresponding analysis.
+
+### Corresponding scripts and outputs
+
+-   [RNA-seq preprocessing scripts](code/bash/)
+-   [`04_salmon_tx_import.R`](code/R/04_salmon_tx_import.R)
+-   [`05_rnaseq_sample_qc.R`](code/R/05_rnaseq_sample_qc.R)
+-   [`06_deseq2.R`](code/R/06_deseq2.R)
+-   [RNA-seq quality-control results](results/quality_control/)
+-   [Gene expression results](results/gene_expression/)
+-   [DESeq2 model summary](results/gene_expression/12_deseq2_model_summary_n29.csv)
+-   [Primary differential expression results](results/gene_expression/06_deseq2_primary_n29.csv)
+-   [BAL-adjusted differential expression results](results/gene_expression/07_deseq2_bal_adjusted_n29.csv)
+-   [Age/sex-adjusted differential expression results](results/gene_expression/08_deseq2_age_sex_adjusted_n29.csv)
+-   [Genes significant across all three models](results/gene_expression/26_significant_genes_all_models_n29.csv)
 
 ## 4. Gene-set enrichment analysis
+
 ### Methods
+
+Although the differential gene expression analysis provided information about individual genes, I also wanted to get a better understanding of the biological processes that could be associated with the observed transcriptional differences.
+
 Gene-set enrichment analysis (GSEA; Subramanian et al., 2005) was performed using ranked DESeq2 Wald statistics and the fgsea package (Korotkevich et al., 2021).
-The analysis included gene sets from MSigDB Hallmark, Gene Ontology Biological Process (GO-BP), and Reactome.
-GSEA evaluates whether genes belonging to a defined biological pathway are preferentially distributed toward one end of a ranked gene list.
-A positive normalized enrichment score (NES) indicates enrichment toward asthma, while a negative NES indicates enrichment toward controls.
-Multiple-testing correction was applied to the evaluated gene sets.
+
+Instead of only considering statistically significant differentially expressed genes, this approach uses the ranked gene list to investigate whether genes belonging to a particular biological process are preferentially distributed towards one end of the list.
+
+To investigate different aspects of the molecular changes, I included five gene-set collections from MSigDB.
+
+| Collection | Purpose |
+|------------------------------------|------------------------------------|
+| H — Hallmark | Identify coordinated changes in major biological processes and signaling pathways |
+| C5 — GO Biological Process | Explore more specific biological and cellular processes |
+| C2 — Reactome | Investigate molecular mechanisms and biological pathways |
+| C7 — ImmuneSigDB | Characterize immune and inflammatory responses |
+| C8 — Cell Type Signatures | Explore cell type-associated transcriptional patterns |
+
+GSEA was performed for all three DESeq2 models to investigate which biological processes remained enriched after additional covariate adjustment.
+
+A positive normalized enrichment score (NES) indicates enrichment towards asthma, whereas a negative NES indicates enrichment towards controls.
+
+Multiple-testing correction was applied to the evaluated gene sets within the corresponding analyses.
 
 ### Hallmark pathway enrichment
-The Hallmark analysis identified several significant inflammatory pathways positively enriched in asthma.
-These included interferon-gamma response, interferon-alpha response, TNFA signaling via NF-κB, and IL6/JAK/STAT3 signaling.
-![Hallmark pathway enrichment](results/gsea/figures/01_hallmark_significant_pathways.png)
-*Figure 6. Significant Hallmark pathways identified through ranked gene-set enrichment analysis. Positive NES values indicate enrichment toward asthma, whereas negative values indicate enrichment toward controls.*
-Among the strongest findings were interferon-gamma response (NES = 2.04; FDR = 5.02 × 10⁻⁸) and TNFA signaling via NF-κB (NES = 2.00; FDR = 2.26 × 10⁻⁷).
-These findings indicate coordinated enrichment of inflammatory gene-expression programs among participants with asthma.
-![Interferon-gamma response enrichment](results/gsea/figures/03_hallmark_interferon_gamma_response.png)
-*Figure 7. Running enrichment score for the interferon-gamma response pathway, illustrating the distribution of pathway-associated genes across the ranked transcriptome.*
+
+The Hallmark collection was used to investigate broader biological processes associated with the observed gene expression differences.
+
+The analyses highlighted inflammatory signaling, immune responses, and epithelial-associated processes.
+
+Six Hallmark gene sets remained significantly enriched in the same direction across all three statistical models, including:
+
+-   Apical junction.
+-   TNFA signaling via NF-κB.
+
+![Hallmark enrichment across the three models](results/gsea/figures/05_hallmark_three_model_heatmap_n29.png)
+
+*Comparison of Hallmark gene-set enrichment across the primary, BAL-adjusted, and age/sex-adjusted models.*
+
+The persistent enrichment of inflammatory and epithelial-associated gene sets was particularly interesting considering the considerable reduction in the number of individually significant genes after BAL adjustment.
+
+This illustrates how coordinated transcriptional changes across groups of genes may still be detected even when fewer individual genes reach statistical significance.
 
 ### GO Biological Process and Reactome enrichment
-GO-BP and Reactome analyses were performed to further examine biological processes associated with asthma.
-GO Biological Process identified positive enrichment of immune-related processes, including leukocyte-mediated immunity, adaptive immune response, and cell killing.
-In contrast, processes related to cytoplasmic translation, ribosome biogenesis, and microtubule-based transport showed negative enrichment.
-Reactome also identified strong negative enrichment of translation-associated pathways, including eukaryotic translation initiation, elongation, and ribosome-associated quality control.
-![GO and Reactome pathway enrichment](results/gsea/figures/02_go_reactome_enriched_pathways.png)
-*Figure 8. GO Biological Process and Reactome enrichment patterns. Selected significant pathways illustrate immune-related processes enriched toward asthma and translation-associated processes enriched toward controls.*
-These results suggest that asthma-associated transcriptomic differences extend beyond individual genes and involve broader immune and cellular processes.
-However, related pathways may share many genes. Enrichment of several similar pathways should therefore not be interpreted as independent evidence for distinct biological mechanisms.
-Furthermore, the negative enrichment of translation-associated pathways does not directly demonstrate reduced protein synthesis.
-### Epithelial-related pathway enrichment
-To further investigate transcriptional changes relevant to airway epithelial biology, a targeted exploratory analysis was performed using the complete GO Biological Process and Reactome GSEA results.
-Pathways were selected using terms related to epithelial organization, differentiation, cell junctions, cilia, and microtubules: `KERATIN`, `CILI`, `MICROTUBULE`, `JUNCTION`, and `EPITHELIAL`.
-This identified **129 matching gene sets**, of which **seven were significant at FDR < 0.05** in the original GSEA analyses.
-The pathway selection was performed after the genome-wide enrichment analysis. Therefore, it was considered exploratory rather than an independent confirmatory analysis.
 
-#### Significant epithelial-related pathways
-| Database | Pathway | NES | FDR | Enrichment |
-|---|---|---:|---:|---|
-| Reactome | BBSome-mediated cargo targeting to cilium | -2.29 | 0.000900 | Control |
-| GO-BP | Microtubule-based transport | -1.68 | 0.00370 | Control |
-| GO-BP | Microtubule-based movement | -1.48 | 0.0107 | Control |
-| GO-BP | Intraciliary transport | -2.06 | 0.0117 | Control |
-| Reactome | Cilium assembly | -1.56 | 0.0250 | Control |
-| GO-BP | Keratinization | +1.96 | 0.0314 | Asthma |
-| Reactome | Keratinization | +1.77 | 0.0392 | Asthma |
-![Epithelial-related pathway enrichment](results/gsea/figures/07_epithelial_related_pathway_enrichment_n31.png)
-*Figure 9. Epithelial-related pathways identified through exploratory selection from the complete GO-BP and Reactome results. Positive NES indicates enrichment toward asthma and negative NES indicates enrichment toward controls. All displayed pathways reached FDR < 0.05 in their original GSEA analyses.*
-Five pathways showed negative enrichment in asthma, mainly involving ciliary organization and microtubule-based transport.
-BBSome-mediated cargo targeting to cilium showed the strongest statistical evidence among the selected pathways (NES = -2.29; FDR = 0.000900).
-In contrast, keratinization was positively enriched in both GO Biological Process (NES = 1.96; FDR = 0.0314) and Reactome (NES = 1.77; FDR = 0.0392).
-These findings suggest possible differences in epithelial differentiation- and cilia-associated transcriptional programs in asthma.
-However, the pathways are not necessarily independent, as related gene sets may share genes and biological functions.
-Additionally, pathway enrichment does not directly measure ciliary movement, keratin protein expression, or epithelial barrier integrity.
+The GO Biological Process and Reactome collections were included to further investigate the more specific biological processes and molecular mechanisms associated with the transcriptional differences.
 
-#### Tight-junction-associated pathways
-Several pathways directly related to epithelial junction organization were also examined, but did not reach statistical significance in the primary analysis.
-| Pathway | NES | FDR |
-|---|---:|---:|
-| Tight junction interactions | +1.19 | 0.718 |
-| Apical junction assembly | +0.976 | 0.769 |
-| Tight junction organization | +0.928 | 0.819 |
-| Bicellular tight junction assembly | +0.907 | 0.830 |
-The absence of significant enrichment does not demonstrate preserved epithelial barrier function.
-Rather, the primary transcriptomic analysis did not provide strong evidence for a coordinated expression shift among these canonical junction-associated gene sets.
-The results are available in:
-- [Complete GSEA results](results/gsea/tables/01_gsea_all_collections_n31.csv)
-- [Epithelial-related pathway results](results/gsea/tables/14_epithelial_related_pathway_enrichment_n31.csv)
-The corresponding analysis is included in [`code/R/07_gsea.R`](code/R/07_gsea.R).
+These analyses provided additional information about immune responses, cellular organization, epithelial differentiation, and processes related to mucociliary function.
 
-### Sensitivity analyses
-Additional GSEA analyses evaluated the effects of demographic adjustment and exclusion of the two atypical RNA-seq samples.
-Interferon-gamma response remained significantly enriched toward asthma after adjustment for age and sex and after excluding SRR19020907 and SRR19020966 (n = 29).
-Intraciliary transport and cilium assembly also remained significantly enriched toward controls in these analyses.
-TNFA signaling via NF-κB and cytoplasmic translation remained significant in the n = 29 sensitivity analysis, although their enrichment estimates changed.
-Hallmark apical junction, which was not significant in the primary n = 31 analysis (FDR = 0.251), became significant after excluding both atypical samples (FDR = 0.0155).
-This finding suggests sensitivity to sample composition and should be interpreted as exploratory rather than as evidence of altered epithelial barrier permeability.
-![GSEA robustness](results/gsea/figures/04_pathway_enrichment_robustness.png)
-*Figure 10. Comparison of selected pathway enrichment scores across the primary, adjusted, and sample-exclusion sensitivity analyses.*
+As I was particularly interested in the bronchial epithelium, I also explored pathways associated with:
 
-### Cell-associated expression signatures
-Because bulk expression profiles can reflect both cell-intrinsic regulation and differences in cell composition, exploratory cell-associated expression signatures were also examined.
-The analysis included marker-based signatures related to basal epithelial cells, ciliated epithelial cells, immune cells, and secretory epithelial cells.
-![Cell-associated expression signatures](results/gsea/figures/05_cell_type_expression_signatures.png)
-*Figure 11. Exploratory expression signatures associated with epithelial and immune cell populations.*
-![Cell-signature pathway correlations](results/gsea/figures/06_cell_signature_pathway_correlations.png)
-*Figure 12. Exploratory correlations between cell-associated expression signatures and selected biological pathway scores.*
-These scores describe relative marker-gene expression rather than estimated cell proportions.
-Consequently, they cannot independently establish changes in cell abundance or determine whether pathway enrichment reflects altered cellular composition or changes within specific cell populations.
+-   Keratinization and epithelial differentiation.
+-   Ciliary organization and movement.
+-   Intracellular and microtubule-based transport.
+-   Cell adhesion and epithelial junction organization.
+-   Secretory and mucus-related epithelial processes.
+
+The results were evaluated across the three statistical models rather than only considering the primary analysis.
+
+The enrichment of related biological pathways should not be interpreted as independent evidence for multiple distinct mechanisms, as different gene sets may contain overlapping genes.
+
+Furthermore, enrichment of cilia-associated pathways does not directly establish altered ciliary movement, just as enrichment of junction-associated pathways does not independently establish altered epithelial permeability.
+
+### Immune-associated expression signatures
+
+The ImmuneSigDB collection was included to investigate transcriptional patterns associated with immune cell activity and inflammatory responses.
+
+As the original samples consisted of bulk bronchial epithelial brushing measurements, immune-associated transcriptional patterns could reflect both inflammatory activation and differences in the cellular characteristics of the samples.
+
+The immune-associated enrichment results were therefore considered together with the other pathway results and the available clinical information.
+
+### Cell type-associated gene-set enrichment
+
+The C8 gene-set collection was used to investigate transcriptional patterns associated with different cell types and cellular states.
+
+I was particularly interested in signatures related to the lung and airway epithelium, including those associated with secretory, basal, ciliated, and goblet cells.
+
+![Adult lung epithelial cell signatures](results/gsea/figures/21_c8_adult_lung_epithelial_signatures_n29.png)
+
+*Enrichment of selected adult lung and epithelial cell-associated gene sets.*
+
+Goblet cell-associated enrichment was particularly interesting when considered alongside the persistent upregulation of CLCA1 and CST1.
+
+However, these observations reflect transcriptional patterns and do not independently establish that the number of goblet cells was increased in the samples.
+
+### Exploratory marker-based cell signature analysis
+
+In addition to the gene-set enrichment analysis, I wanted to investigate the potential contribution of cellular composition and cellular transcriptional states to the observed differences in gene expression.
+
+For this, marker-based expression signatures were calculated using variance-stabilized RNA-seq expression measurements.
+
+![Cell-associated expression signatures](results/gsea/figures/09_cell_type_expression_signatures_n29.png)
+
+*Exploratory marker-based expression signatures associated with epithelial and immune cell characteristics.*
+
+The associations between these signatures, asthma status, clinical characteristics, and selected gene expression measurements were evaluated using additional statistical analyses.
+
+These expression scores are not estimates of cell-type proportions. They provide an exploratory indication of the relative expression of genes associated with particular cellular characteristics.
+
+Consequently, they cannot distinguish between changes in the number of cells of a particular type and changes in the expression of marker genes within those cells.
+
+### Corresponding script and outputs
+
+-   [`08_gsea.R`](code/R/08_gsea.R)
+-   [GSEA results](results/gsea/)
+-   [Three-model GSEA comparison](results/gsea/tables/11_gsea_three_model_comparison_n29.csv)
+-   [Persistent gene sets](results/gsea/tables/13_gsea_persistent_gene_sets_n29.csv)
+-   [GSEA robustness summary](results/gsea/tables/14_gsea_robustness_summary_n29.csv)
+-   [Cell signature marker coverage](results/gsea/tables/23_cell_signature_marker_coverage_n29.csv)
+-   [Cell signature model associations](results/gsea/tables/26_cell_signature_model_associations_n29.csv)
+-   [Adult lung epithelial signatures](results/gsea/tables/34_c8_adult_lung_epithelial_signatures_n29.csv)
 
 ## 5. Epithelial barrier-associated genes
+
 ### Biological rationale
-The airway epithelial barrier depends on structural junctions, cell adhesion, cytoskeletal organization, epithelial differentiation, and mucus-related functions.
-An exploratory literature-informed panel of 28 epithelial-associated genes was examined, with a narrower **17-gene structural epithelial panel** used to distinguish structural effects from broader inflammatory and secretory responses.
-The 17 genes were divided into three categories: tight-junction-associated genes, cell-adhesion-associated genes, and epithelial differentiation-associated genes.
-These categories represent complementary aspects of epithelial biology. Not all selected genes directly regulate epithelial permeability, and several are better understood as markers of epithelial identity or differentiation.
-The panel was therefore treated as a literature-informed exploratory selection rather than a previously validated epithelial barrier gene signature.
+
+As my research question specifically focused on the bronchial epithelium, I wanted to investigate the transcriptional differences associated with epithelial structure and differentiation in more detail.
+
+The airway epithelial barrier depends on several mechanisms, including the organization of cell junctions, cell adhesion, cytoskeletal organization, epithelial differentiation, and mucus-related functions.
+
+For the structural epithelial-barrier analysis, I selected 17 genes based on their reported biological functions and divided them into three categories.
+
+| Functional category                         | Number of genes |
+|---------------------------------------------|----------------:|
+| Tight-junction-associated genes             |               6 |
+| Cell-adhesion-associated genes              |               6 |
+| Epithelial differentiation-associated genes |               5 |
+| **Total**                                   |          **17** |
+
+Not all of these genes directly regulate epithelial permeability, as several are also associated with epithelial cell identity, differentiation, and tissue organization.
+
+The selected genes were therefore considered a literature-informed exploratory panel rather than a previously validated signature of epithelial barrier dysfunction.
 
 ### Literature-informed selection of structural epithelial genes
-The following tables summarize the gene symbols, corresponding protein names, main biological functions, and relevant literature.
-The selection was based on the reported roles of these genes in epithelial cell junctions, cell adhesion, cytoskeletal organization, and differentiation. The degree of direct evidence for a role in asthma differs between individual genes.
+
+The following tables describe the selected genes, their corresponding proteins, their main biological functions, and some of the literature I used to support their selection.
 
 #### Tight-junction-associated genes
+
 Tight junctions contribute to the regulation of paracellular permeability and the organization of epithelial cell contacts.
+
 | Gene | Protein name | Main biological function | Relevant literature |
-|---|---|---|---|
-| **CLDN1** | Claudin-1 | Transmembrane tight-junction protein involved in regulating paracellular permeability and epithelial barrier organization. | [Airway-related study](https://www.sciencedirect.com/science/article/abs/pii/S0091674911005690) |
-| **CLDN18** | Claudin-18 | Tight-junction protein expressed in epithelial tissues, including the lung. Contributes to epithelial barrier integrity. | [Claudin-18 and asthma](https://pmc.ncbi.nlm.nih.gov/articles/PMC5073041/) |
+|------------------|------------------|------------------|------------------|
+| **CLDN1** | Claudin-1 | Transmembrane tight-junction protein involved in paracellular permeability and epithelial barrier organization. | [Airway-related study](https://www.sciencedirect.com/science/article/abs/pii/S0091674911005690) |
+| **CLDN18** | Claudin-18 | Tight-junction protein expressed in epithelial tissues, including the lung, contributing to epithelial barrier integrity. | [Claudin-18 and asthma](https://pmc.ncbi.nlm.nih.gov/articles/PMC5073041/) |
 | **CLDN4** | Claudin-4 | Tight-junction protein involved in epithelial permeability regulation and junction organization. | [Claudin-4 and airway disease](https://pmc.ncbi.nlm.nih.gov/articles/PMC5705480/) |
 | **OCLN** | Occludin | Integral membrane protein involved in tight-junction organization and regulation of epithelial permeability. | [Airway-related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9087992/) |
 | **TJP1** | Tight junction protein 1 (ZO-1) | Scaffolding protein connecting transmembrane tight-junction proteins to the actin cytoskeleton. | [Airway epithelial study](https://publications.ersnet.org/content/erjor/8/1/00625-2021) |
 | **TJP2** | Tight junction protein 2 (ZO-2) | Scaffolding protein involved in the organization and regulation of tight-junction complexes. | [Airway transcriptomic study](https://pmc.ncbi.nlm.nih.gov/articles/PMC7395676/) |
 
 #### Cell-adhesion-associated genes
+
 Cell-adhesion proteins contribute to intercellular contacts and the maintenance of epithelial tissue organization.
+
 | Gene | Protein name | Main biological function | Relevant literature |
-|---|---|---|---|
-| **CDH1** | Cadherin-1 (E-cadherin) | Calcium-dependent adhesion protein involved in adherens junctions and maintenance of epithelial cell-cell contacts. | [E-cadherin and asthma](https://publications.ersnet.org/content/erj/38/5/1044) |
-| **CDH26** | Cadherin-26 | Cadherin-family protein associated with epithelial organization and cell adhesion. Research has also linked CDH26 to EGFR-related airway remodeling in asthma. | [CDH26 and airway remodeling](https://pmc.ncbi.nlm.nih.gov/articles/PMC13655397/) |
-| **DSC2** | Desmocollin-2 | Desmosomal cadherin involved in strong intercellular adhesion and epithelial tissue stability. | [Airway epithelial differentiation](https://pmc.ncbi.nlm.nih.gov/articles/PMC10257070/) |
+|------------------|------------------|------------------|------------------|
+| **CDH1** | Cadherin-1 (E-cadherin) | Calcium-dependent adhesion protein involved in adherens junctions and epithelial cell-cell contacts. | [E-cadherin and asthma](https://publications.ersnet.org/content/erj/38/5/1044) |
+| **CDH26** | Cadherin-26 | Cadherin-family protein associated with epithelial organization and cell adhesion. | [CDH26 and airway remodeling](https://pmc.ncbi.nlm.nih.gov/articles/PMC13655397/) |
+| **DSC2** | Desmocollin-2 | Desmosomal cadherin involved in intercellular adhesion and epithelial tissue stability. | [Airway epithelial differentiation](https://pmc.ncbi.nlm.nih.gov/articles/PMC10257070/) |
 | **DSG2** | Desmoglein-2 | Desmosomal adhesion protein involved in epithelial cohesion and tissue integrity. | [DSG2 in eosinophilic asthma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12908299/) |
 | **EPCAM** | Epithelial cell adhesion molecule | Epithelial surface protein associated with epithelial cell identity, organization, adhesion, and signaling. | [Epithelial-related study](https://www.science.org/doi/10.1126/sciimmunol.abq6352) |
-| **JUP** | Junction plakoglobin | Junction-associated protein involved in desmosomes and adherens junctions, connecting adhesion complexes with the cytoskeleton. | [Pulmonary desmosome study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10163267/) |
+| **JUP** | Junction plakoglobin | Junction-associated protein connecting adhesion complexes with the cytoskeleton. | [Pulmonary desmosome study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10163267/) |
 
 #### Epithelial differentiation-associated genes
+
 Keratin proteins form intermediate filaments and contribute to epithelial cytoskeletal organization. Their expression may also reflect epithelial cell identity and differentiation.
+
 | Gene | Protein name | Main biological function | Relevant literature |
-|---|---|---|---|
-| **KRT5** | Keratin-5 | Type II intermediate filament protein associated with basal epithelial cells and maintenance of epithelial cytoskeletal structure. | [Pulmonary epithelial study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10163267/) |
-| **KRT8** | Keratin-8 | Type II intermediate filament protein expressed in simple epithelial cells. Contributes to cytoskeletal organization and epithelial identity. | [Airway epithelial cell profiling](https://www.nature.com/articles/s41467-025-60441-w) |
-| **KRT18** | Keratin-18 | Type I intermediate filament protein that commonly forms networks with KRT8 and contributes to epithelial structural stability. | [Airway epithelial cell profiling](https://www.nature.com/articles/s41467-025-60441-w) |
-| **KRT19** | Keratin-19 | Type I intermediate filament protein associated with epithelial cell identity and differentiation. | [Airway epithelial study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12336829/) |
-| **SCEL** | Sciellin | Protein associated with epithelial differentiation and cornified-envelope-related structures. Investigated as an asthma-associated candidate in transcriptomic research. | [Sciellin and asthma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11798785/) |
-The strength and type of evidence differ between genes. Some publications directly investigate asthma-related epithelial mechanisms, while others describe epithelial biology, transcriptomic changes, or related respiratory conditions.
-The references for KRT5 and TJP2, in particular, provide broader context rather than direct validation of these genes as asthma-specific barrier markers.
-Therefore, gene-specific functional descriptions were distinguished from direct evidence of an association with asthma.
+|------------------|------------------|------------------|------------------|
+| **KRT5** | Keratin-5 | Type II intermediate filament protein associated with basal epithelial cells and epithelial cytoskeletal structure. | [Pulmonary epithelial study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10163267/) |
+| **KRT8** | Keratin-8 | Type II intermediate filament protein expressed in simple epithelial cells, contributing to cytoskeletal organization. | [Airway epithelial cell profiling](https://www.nature.com/articles/s41467-025-60441-w) |
+| **KRT18** | Keratin-18 | Type I intermediate filament protein commonly forming networks with KRT8 and contributing to epithelial structural stability. | [Airway epithelial cell profiling](https://www.nature.com/articles/s41467-025-60441-w) |
+| **KRT19** | Keratin-19 | Type I intermediate filament protein associated with epithelial identity and differentiation. | [Airway epithelial study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12336829/) |
+| **SCEL** | Sciellin | Protein associated with epithelial differentiation and cornified-envelope-related structures. | [Sciellin and asthma](https://pmc.ncbi.nlm.nih.gov/articles/PMC11798785/) |
 
-### Analysis hierarchy and candidate selection
-The analyses were organized into primary, secondary, sensitivity, and exploratory components to distinguish the principal asthma-control comparisons from subsequent investigations.
-| Analysis level | Approach | Interpretation |
-|---|---|---|
-| Primary | DESeq2 and limma models adjusted for recruitment source | Main differential-expression and differential-methylation comparisons |
-| Secondary | Additional adjustment for age and sex | Assessment of demographic confounding |
-| Sensitivity | Alternative sample inclusion and model specifications | Evaluation of robustness |
-| Exploratory | Epithelial gene prioritization, panel reclassification, equivalence testing, and CpG-expression associations | Hypothesis generation rather than independent confirmation |
-The epithelial investigation began with a broader 28-gene panel and a narrower structural analysis.
-The biological classification of CDH26 was subsequently reconsidered, while additional prioritization of CLCA1 and CST1 was informed by the RNA-seq findings.
-These changes were documented to avoid retrospectively presenting data-informed analyses as independently prespecified hypotheses.
+The strength and type of biological evidence differ between the selected genes. Some of the publications directly investigate asthma-associated epithelial mechanisms, while others provide more general information about epithelial organization and differentiation.
 
-### Exploratory epithelial gene-expression analysis
-The broader epithelial-associated analysis identified significant genes related to inflammatory signaling, epithelial differentiation, and secretory processes.
-These included CLCA1, CST1, B3GNT6, SCEL, CDH26, NOS2, and KRT18.
-![Epithelial gene differential expression](results/epithelial_barrier/figures/01_exploratory_epithelial_de_n31.png)
-*Figure 13. Differential expression estimates for selected epithelial-associated genes.*
-![Epithelial gene-expression heatmap](results/epithelial_barrier/figures/02_epithelial_gene_expression_heatmap_n31.png)
-*Figure 14. Expression patterns of selected epithelial-associated genes across participants.*
-All seven highlighted genes remained significant after additional adjustment for age and sex, with positive log2 fold changes in asthma.
-These results indicate that their transcriptional associations were maintained in the adjusted model. However, they do not directly demonstrate impaired epithelial barrier integrity.
+For this reason, I distinguished the reported biological function of each gene from direct evidence of its involvement in asthma.
 
-### Structural epithelial gene-expression results
-The narrower structural analysis examined 17 genes grouped into tight-junction organization, cell adhesion, and epithelial differentiation.
-The primary DESeq2 results identified three genes within this panel that were significant after genome-wide multiple-testing correction: **CDH26**, **SCEL**, and **KRT18**.
-| Gene | Category | log2FC | Genome-wide FDR | Direction |
-|---|---|---:|---:|---|
-| CDH26 | Cell adhesion | +0.77 | 0.00765 | Higher in asthma |
-| SCEL | Epithelial differentiation | +2.17 | 0.00646 | Higher in asthma |
-| KRT18 | Epithelial differentiation | +0.47 | 0.0278 | Higher in asthma |
-CDH26 is a cadherin-family protein associated with epithelial organization. Previous research has investigated its potential involvement in airway remodeling and EGFR-related signaling in asthma.
-SCEL encodes sciellin, a protein associated with epithelial differentiation. Its increased expression may be biologically relevant to the positive enrichment of keratinization-related pathways. However, a direct connection would require examination of the pathway leading-edge genes.
-KRT18 encodes an intermediate filament protein commonly associated with epithelial identity and cytoskeletal organization. Its higher expression could reflect changes in epithelial differentiation or cellular composition.
-The remaining structural genes showed heterogeneous expression estimates.
-None of the six selected tight-junction-associated genes reached genome-wide FDR < 0.05 in the primary analysis.
-![Structural epithelial barrier gene expression](results/dna_methylation/figures/05_structural_barrier_de_forest_n31.png)
-*Figure 15. Differential expression estimates for the 17 structural epithelial-associated genes. Points represent DESeq2 log2 fold changes for asthma versus controls, with approximate 95% Wald confidence intervals. Genome-wide significance is distinguished from exploratory significance calculated within the selected panel.*
-The forest plot shows that transcriptional differences are not uniform across the three structural categories.
-This is consistent with the pathway results, where keratinization-related gene sets were positively enriched toward asthma, while canonical tight-junction-associated pathways were not significantly enriched.
-The absence of significant differential expression across the selected tight-junction genes does not establish preserved epithelial barrier function.
+### Gene annotation and selection of representative features
+
+As several Ensembl gene identifiers could correspond to the same gene symbol, I wanted to avoid selecting a representative gene feature solely based on its statistical significance.
+
+For the targeted epithelial gene analysis, representative Ensembl features were selected based on their mean variance-stabilized expression across the participants.
+
+For TJP1, the Ensembl identifier `ENSG00000104067` was used to maintain consistent gene annotation throughout the structural epithelial analysis.
+
+The representative features were subsequently compared across the three DESeq2 models.
+
+### Structural epithelial gene-expression analysis
+
+The expression of the 17 structural epithelial-associated genes was evaluated using the differential expression results from the primary, BAL-adjusted, and age/sex-adjusted models.
+
+In addition to the genome-wide adjusted p-values, I also investigated statistical significance within the selected gene panel.
+
+These two levels of multiple-testing correction address different questions and were therefore kept separate.
+
+![Structural epithelial gene expression](results/epithelial_barrier/figures/01_structural_barrier_forest_n29.png)
+
+*Comparison of differential expression estimates for the selected structural epithelial-associated genes across the three statistical models.*
+
+What I wanted to investigate with this analysis was whether the transcriptional differences associated with asthma were distributed throughout the structural epithelial-barrier components or were more apparent within certain functional categories.
+
+This was particularly interesting in relation to the pathway enrichment results associated with epithelial differentiation, apical junction organization, and mucociliary processes.
+
+However, differences in gene expression alone do not establish changes in protein abundance, cellular localization, junction assembly, or epithelial permeability.
+
+### Additional epithelial-associated genes
+
+In addition to the structural panel of 17 genes, I also explored several genes associated with other aspects of airway epithelial biology.
+
+These included genes involved in mucus regulation, innate defense, epithelial secretion, and inflammatory responses.
+
+The additional genes were investigated separately from the 17 structural epithelial-barrier genes, as their biological functions are not necessarily directly related to structural barrier integrity.
+
+![Additional epithelial-associated genes](results/epithelial_barrier/figures/02_exploratory_epithelial_forest_n29.png)
+
+*Exploratory differential expression results for genes associated with mucus regulation, epithelial secretion, innate defense, and inflammation.*
+
+This analysis provided additional biological context for the observed RNA-seq results, particularly in relation to the expression of CLCA1 and CST1.
 
 ### Exploratory equivalence assessment
-An exploratory post hoc equivalence analysis examined whether the 90% confidence intervals of asthma-associated log2 fold changes fell entirely within a margin of ±0.5.
-Following correction of the TJP1 Ensembl identifier used in the structural analysis, **9 of the 17 genes** met this criterion.
-| Functional category | Genes meeting the criterion |
-|---|---:|
-| Tight junction | 5 / 6 |
-| Cell adhesion | 4 / 6 |
-| Epithelial differentiation | 0 / 5 |
-| **Total** | **9 / 17** |
-The original analysis had identified 8 of 17 genes within the selected margin.
-The result changed to 9 of 17 after correcting the TJP1 Ensembl feature from `ENSG00000277401` to `ENSG00000104067`, consistent with the identifier used in the methylation-expression integration.
-The 90% confidence interval for the corrected TJP1 expression effect fell within the selected ±0.5 log2 fold-change margin.
-Because the margin was selected retrospectively, these findings were interpreted as exploratory rather than confirmatory equivalence testing.
-Furthermore, statistical equivalence of transcript-level effect estimates within this margin does not establish preserved epithelial barrier permeability or protein function.
-Supporting tables:
-- [Structural gene differential expression](results/dna_methylation/tables/07_structural_barrier_de_comparison.csv)
-- [Corrected equivalence results](results/dna_methylation/tables/51_structural_barrier_equivalence_corrected.csv)
-- [Corrected equivalence summary](results/dna_methylation/tables/52_structural_barrier_equivalence_summary_corrected.csv)
+
+During the earlier structural epithelial gene analysis, I noticed that several genes did not show statistically significant differences in expression between participants with asthma and healthy controls.
+
+However, I also wanted to distinguish between genes for which the estimated expression differences were relatively small and genes for which the absence of statistical significance could be related to considerable uncertainty.
+
+For this, an exploratory confidence interval-based equivalence assessment was performed.
+
+The following parameters were used:
+
+| Parameter           | Selected value                            |
+|---------------------|-------------------------------------------|
+| Confidence interval | 90%                                       |
+| Equivalence margin  | ±0.5 log2 fold change                     |
+| Genes investigated  | 17 structural epithelial-associated genes |
+
+Equivalence was evaluated using two one-sided Wald tests (TOST). The resulting equivalence p-values were additionally adjusted using the Benjamini-Hochberg procedure across the 17 structural epithelial genes within each statistical model. Nominal and multiple-testing-adjusted evidence of equivalence were reported separately.
+
+A gene was considered to meet the exploratory equivalence criterion when its entire 90% confidence interval fell within the selected margin.
+
+This assessment was performed for the three statistical models.
+
+![Structural epithelial gene equivalence assessment](results/epithelial_barrier/figures/03_structural_barrier_equivalence_n29.png)
+
+*Exploratory assessment of whether the estimated expression differences and their confidence intervals fall within the selected equivalence margin.*
+Equivalence was evaluated using two one-sided Wald tests (TOST). The resulting equivalence p-values were additionally adjusted using the Benjamini-Hochberg procedure across the 17 structural epithelial genes within each statistical model.
+Nominal and multiple-testing-adjusted evidence of equivalence were reported separately.
+As the equivalence margin was selected after examining the earlier analytical results, this analysis was considered exploratory.
+
+In addition, transcript-level equivalence within the selected margin does not establish that epithelial barrier function is equivalent between participants with asthma and healthy controls.
+#### Equivalence analysis results
+
+All 17 structural epithelial-associated genes could be evaluated across the three statistical models.
+
+| Statistical model | Genes tested | Nominal equivalence (p < 0.05) | FDR-adjusted equivalence (FDR < 0.05) |
+|---|---:|---:|---:|
+| Primary model | 17 | 9 | 8 |
+| BAL-adjusted model | 17 | 8 | 7 |
+| Age/sex-adjusted model | 17 | 9 | 9 |
+
+In the primary model, nine of the 17 structural epithelial-associated genes met the exploratory equivalence criterion, of which eight remained significant after panel-level multiple-testing correction.
+
+What I found particularly interesting was the distribution of these results across the three functional categories.
+
+| Functional category | Genes evaluated | Primary model | BAL-adjusted model | Age/sex-adjusted model |
+|---|---:|---:|---:|---:|
+| Tight junction | 6 | 3 | 4 | 4 |
+| Cell adhesion | 6 | 4 | 2 | 4 |
+| Epithelial differentiation | 5 | 1 | 1 | 1 |
+| **Total** | **17** | **8** | **7** | **9** |
+
+*Number of genes meeting the equivalence criterion after panel-level multiple-testing correction (FDR < 0.05).*
+
+Across all three statistical models, a larger proportion of tight-junction-associated and cell-adhesion-associated genes met the equivalence criterion compared with epithelial differentiation-associated genes.
+
+These observations suggest that the transcriptional differences were not equally distributed across the three functional categories. However, failure to establish equivalence does not necessarily indicate differential expression, as it may also reflect uncertainty in the estimated expression differences.
+
+### Corresponding script and outputs
+-   [`07_epithelial_barrier_genes.R`](code/R/07_epithelial_barrier_genes.R)
+-   [Epithelial gene panel coverage](results/epithelial_barrier/tables/01_epithelial_gene_panel_coverage_n29.csv)
+-   [Epithelial gene expression results](results/epithelial_barrier/tables/02_epithelial_gene_expression_n29.csv)
+-   [Epithelial analysis summary](results/epithelial_barrier/tables/03_epithelial_analysis_summary_n29.csv)
+-   [Three-model comparison](results/epithelial_barrier/tables/05_epithelial_three_model_comparison_n29.csv)
+-   [Structural epithelial gene equivalence assessment](results/epithelial_barrier/tables/06_structural_barrier_equivalence_n29.csv)
+-   [Equivalence summary by functional category](results/epithelial_barrier/tables/08_structural_equivalence_category_summary_n29.csv)
+-   [Persistent RNA-seq candidate characterization](results/epithelial_barrier/tables/10_persistent_gene_characterization_n29.csv)
+-   [Equivalence summary across statistical models](results/epithelial_barrier/tables/07_structural_equivalence_model_summary_n29.csv)
 
 ## 6. DNA methylation analysis
-### Data preparation and quality control
-DNA methylation was evaluated in the same 31 matched participants using GPL13534 data.
-The analysis used methylation measurements obtained through GEO. M-values were retained for statistical modeling, while beta values were derived for interpretation and visualization.
-Quality-control analyses included sample matching, missing-value checks, beta-value distributions, and principal component analysis.
-![Methylation beta-value distributions](results/dna_methylation/figures/01_beta_distributions_n31.png)
-*Figure 16. DNA methylation beta-value distributions across the matched participants.*
-![Methylation PCA](results/dna_methylation/figures/02_methylation_pca_n31.png)
-*Figure 17. Principal component analysis of DNA methylation M-values.*
 
-### Differential methylation
-Differential DNA methylation was assessed using limma (Ritchie et al., 2015), with methylation M-values as the response variable.
-The primary model adjusted for recruitment source and asthma status. A secondary model additionally included age and sex to evaluate possible demographic confounding.
-| Analysis | Statistical design |
-|---|---|
-| Primary model | `~ recruitment_source + rnaseq_group` |
-| Secondary model | `~ recruitment_source + age + sex + rnaseq_group` |
-The analysis included **61,161 CpG sites** with available measurements in the matched cohort of 31 participants.
-No CpGs were significant at FDR < 0.05 in the primary analysis.
-Seven CpGs reached the exploratory threshold of FDR < 0.10, but none remained below this threshold after additional adjustment for age and sex.
-![Differential DNA methylation](results/dna_methylation/figures/03_differential_methylation_volcano_n31.png)
-*Figure 18. Differential DNA methylation in asthma versus controls. The horizontal axis shows the between-group difference in methylation beta values, whereas the vertical axis represents the negative log10 of the unadjusted p-value. CpGs meeting the exploratory FDR < 0.10 threshold are highlighted.*
-The volcano plot displays unadjusted p-values on the vertical axis, while statistical significance was evaluated using Benjamini–Hochberg-adjusted p-values.
-The absence of significant CpGs at FDR < 0.05 does not establish the absence of methylation differences.
-Statistical power may be limited by sample size, technical variability, differences in cellular composition, and the available CpG coverage.
-Although the GPL13534 platform contains substantially more probes than were retained in this analysis, the processed dataset used here contained 61,161 CpGs.
-The origin and filtering history of this reduced feature set require verification before the loss of coverage can be attributed to a specific preprocessing step.
+### Data preparation
 
-## 7. Exploratory multi-omics integration
-### Rationale and methods
-The main objective of the multi-omics integration was to investigate whether DNA methylation differences were associated with altered expression of epithelial barrier-related genes.
-Integration was performed using matched RNA-seq and DNA methylation samples from the 31 participants.
-Methylation M-values were compared with variance-stabilized gene-expression measurements.
-Regression models accounted for recruitment source and asthma status, while additional analyses included age, sex, and sensitivity to atypical RNA-seq samples.
-Because DNA methylation and RNA expression were measured observationally, the analysis investigated associations rather than causal effects.
+After investigating the transcriptional differences between participants with asthma and healthy controls, I wanted to investigate whether these differences also came with changes in DNA methylation.
 
-### DNA methylation and integration workflow
-The workflow illustrates the molecular measurements and statistical steps used for differential methylation and methylation-expression integration.
-The analysis started from processed GEO methylation measurements rather than raw IDAT files.
-```mermaid
-flowchart TD
-    A([Start: DNA methylation analysis])
-    B[/"GEO CpG methylation data"/]
-    C[/"Matched sample metadata: CSV"/]
-    D["Match participants and perform QC"]
-    E[/"M-value matrix: RDS"/]
-    F["Derive beta values for visualization"]
-    G["Methylation PCA and distributions"]
-    H["limma: differential methylation"]
-    I[/"CpG statistics: CSV"/]
-    J["CpG annotation and gene matching"]
-    K[/"Candidate CpG-gene table: CSV"/]
-    L[/"RNA-seq expression: VST matrix"/]
-    M["Matched methylation-expression modeling"]
-    N["BH multiple-testing correction"]
-    O["Age/sex and sample sensitivity analyses"]
-    P[/"Association results: CSV and figures"/]
-    Q([Integrated biological interpretation])
-    A --> B --> D
-    C --> D
-    D --> E
-    E --> F --> G
-    E --> H
-    C --> H
-    H --> I --> J --> K --> M
-    L --> M
-    C --> M
-    M --> N --> O --> P --> Q
+For this analysis, I used the processed DNA methylation measurements published through GSE201872.
+
+To maintain the correspondence between the two molecular layers, the DNA methylation analysis was performed using the same 29 participants included in the final RNA-seq analysis.
+
+The methylation measurements were available as M-values, which were retained for statistical modeling. Beta values were derived from these measurements for visualization and biological interpretation.
+
+``` r
+beta_values <- plogis(m_values * log(2))
 ```
 
-### Exploratory CpG-gene associations
-The initial exploratory integration evaluated **29 candidate CpG-gene pairs across eight genes**.
-Candidate selection was partly informed by differential methylation results, including CpGs meeting the exploratory FDR < 0.10 threshold.
-Therefore, multiple-testing adjustment across the 29 selected associations does not account for the preceding data-informed selection process.
-The resulting adjusted p-values were interpreted as exploratory rather than confirmatory.
-In the primary analysis, **two CpG-expression associations involving GJB2 reached FDR < 0.05**.
-However, neither remained significant after additional adjustment for age and sex.
-An association involving CHI3L1 was nominally significant but did not survive multiple-testing correction.
-Neither GJB2 nor CHI3L1 was differentially expressed between asthma and control participants in the primary RNA-seq analysis:
-- GJB2: RNA-seq FDR = 0.645.
-- CHI3L1: RNA-seq FDR = 0.636.
-This distinction is important because within-cohort methylation-expression associations and between-group differential expression address different statistical questions.
-![Exploratory CpG methylation by cohort](results/dna_methylation/figures/04_exploratory_cpgs_by_cohort_n31.png)
-*Figure 19. Exploratory CpG methylation patterns across recruitment cohorts and asthma groups.*
+Unlike beta values, which are restricted to values between zero and one, M-values are expressed on a logarithmic scale and were used for the differential methylation models.
 
-### Sensitivity analyses
-The methylation-expression analyses were additionally evaluated using age- and sex-adjusted models and by excluding SRR19020907 and SRR19020966.
-No candidate CpG-expression association remained significant at FDR < 0.05 after demographic adjustment.
-![Adjusted methylation-expression associations](results/dna_methylation/figures/06_adjusted_exploratory_multiomics_n31.png)
-*Figure 20. Exploratory methylation-expression associations and sensitivity to additional demographic adjustment.*
-These results suggest that the initial associations were sensitive to model specification and should not be interpreted as evidence of a robust regulatory relationship.
+### Investigation of methylation probe availability
 
-### Targeted structural-gene integration
-A separate targeted analysis was performed to investigate possible associations between DNA methylation and expression of the 17 structural epithelial-associated genes.
-CpG probes were selected based on available gene annotation and their location in regions associated with transcriptional regulation, including TSS200, TSS1500, 5' UTR, and first-exon regions.
-Within the retained methylation dataset, **10 of the 17 structural genes** had at least one eligible CpG probe.
-A total of 24 eligible CpGs were available across these ten genes.
-For each gene, mean methylation M-values were calculated across the eligible probes and standardized.
-Gene-expression measurements were obtained from variance-stabilized RNA-seq data.
-Linear regression models evaluated the relationship between methylation and expression while accounting for recruitment source, age, sex, and asthma status.
-The targeted analysis identified **no significant methylation-expression associations after Benjamini–Hochberg correction** across the ten gene-level models.
-The strongest nominal association involved EPCAM, with a negative methylation-expression coefficient (beta = -0.0793; p = 0.0388).
-However, this association did not survive multiple-testing correction (FDR = 0.388).
-The regression coefficients represent associations between standardized methylation values and variance-stabilized gene expression. They should not be interpreted as direct changes in methylation percentage or causal effects on transcription.
+During the initial methylation analysis, I noticed that relatively few CpG probes were available for several of the genes I was particularly interested in.
 
-### Integrated structural epithelial gene summary
-The following table combines differential-expression results, CpG coverage, and exploratory methylation-expression associations for the 17 structural genes.
-Expression effects are shown as log2 fold changes with approximate 95% confidence intervals. Association coefficients represent methylation-expression relationships within the cohort.
-| Gene | Category | log2FC (95% CI) | RNA-seq FDR | CpGs | Methylation β | Association p | Association FDR |
-|---|---|---|---:|---:|---:|---:|---:|
-| CLDN1 | Tight junction | -0.22 [-0.52, 0.09] | 0.561 | 1 | -0.122 | 0.129 | 0.618 |
-| CLDN18 | Tight junction | -0.22 [-0.74, 0.30] | 0.771 | 2 | -0.00463 | 0.940 | 0.944 |
-| CLDN4 | Tight junction | 0.22 [0.01, 0.43] | 0.339 | 0 | — | — | — |
-| OCLN | Tight junction | -0.20 [-0.49, 0.08] | 0.567 | 1 | 0.00478 | 0.944 | 0.944 |
-| TJP1 | Tight junction | -0.10 [-0.36, 0.16] | 0.809 | 2 | -0.0161 | 0.780 | 0.944 |
-| TJP2 | Tight junction | -0.09 [-0.24, 0.05] | 0.623 | 2 | 0.0434 | 0.230 | 0.618 |
-| CDH1 | Cell adhesion | -0.07 [-0.33, 0.19] | 0.868 | 2 | 0.0210 | 0.782 | 0.944 |
-| CDH26 | Cell adhesion | 0.77 [0.43, 1.11] | 0.00765 | 0 | — | — | — |
-| DSC2 | Cell adhesion | 0.18 [-0.47, 0.84] | 0.862 | 0 | — | — | — |
-| DSG2 | Cell adhesion | -0.10 [-0.35, 0.14] | 0.770 | 0 | — | — | — |
-| EPCAM | Cell adhesion | -0.01 [-0.16, 0.15] | 0.988 | 3 | -0.0793 | 0.0388 | 0.388 |
-| JUP | Cell adhesion | 0.14 [-0.07, 0.35] | 0.593 | 5 | 0.0198 | 0.723 | 0.944 |
-| KRT5 | Epithelial differentiation | -0.24 [-0.68, 0.21] | 0.690 | 0 | — | — | — |
-| KRT8 | Epithelial differentiation | 0.34 [0.06, 0.62] | 0.244 | 0 | — | — | — |
-| KRT18 | Epithelial differentiation | 0.47 [0.24, 0.70] | 0.0278 | 5 | -0.0728 | 0.247 | 0.618 |
-| KRT19 | Epithelial differentiation | 0.41 [0.16, 0.65] | 0.0771 | 1 | 0.0198 | 0.761 | 0.944 |
-| SCEL | Epithelial differentiation | 2.17 [1.23, 3.10] | 0.00646 | 0 | — | — | — |
-*Note:* RNA-seq FDR values are from genome-wide differential-expression testing. Methylation-expression FDR values were adjusted within the exploratory structural-gene analysis. Missing association estimates (—) indicate no eligible CpG data in the retained methylation dataset, not evidence of an absent biological relationship.
+I therefore wanted to investigate whether this limited coverage came from my own filtering procedures, the preprocessing performed by the original investigators, or the availability of the publicly deposited data.
+
+For this, I compared the probe identifiers represented by the two original Illumina methylation platforms with those available in the processed GEO sample tables.
+
+I also reviewed the original preprocessing descriptions and compared the publicly available measurements with the locally constructed methylation matrix.
+
+| Probe availability and filtering stage | Number of CpG probes |
+|------------------------------------|-----------------------------------:|
+| CpG probes shared between GPL13534 and GPL21145 | 451,190 |
+| CpG probes reported after preprocessing by Magnaye et al. (2022) | 398,186 |
+| CpG probes available in the public GEO processed dataset | 61,162 |
+| CpG probes in the initial local analysis matrix | 61,161 |
+| CpG probes retained after additional project-specific QC | 61,080 |
+
+Approximately 13.6% of the CpG probes shared between the two platforms were available in the publicly deposited processed dataset.
+
+This means that approximately 86.4% of the shared platform probes were already unavailable before I performed the additional quality-control procedures.
+
+Although the original study describes several preprocessing and filtering procedures, I could not fully reconstruct the reasons for the substantial reduction in probe availability between the reported processed dataset and the measurements available through GEO.
+
+This was an important limitation for the subsequent analyses, particularly when investigating DNA methylation in relation to the genes identified through RNA-seq.
+
+![Genomic context of available methylation probes](results/dna_methylation/qc/figures/00_provenance_cpg_island_distribution_n29.png)
+
+*Comparison of the genomic context of CpG probes represented on the original methylation platform and those available in the processed methylation dataset.*
+
+### Additional DNA methylation quality control
+
+Although the original investigators had already processed the methylation data, I also wanted to verify the quality of the measurements that were available for my selected participants.
+
+For this, the corresponding raw IDAT files were retrieved and assessed using the minfi package.
+
+The raw data were used for additional technical quality control rather than repeating the original methylation preprocessing and normalization workflow.
+
+The additional quality assessment included:
+
+-   Verification of sample and CpG identifiers.
+-   Detection p-values.
+-   Raw methylated and unmethylated signal intensities.
+-   Non-finite methylation values.
+-   Probe variance.
+-   Sample-level methylation distributions.
+-   Principal component analysis.
+
+Detection p-values were used to investigate whether the measured methylation signal could reliably be distinguished from background signal.
+
+The following quality-control parameters were defined:
+
+| QC parameter | Selected criterion |
+|----|----|
+| Detection p-value | ≤ 0.01 |
+| Maximum failed detection fraction per sample | 5% |
+| Maximum failed detection fraction per retained probe | 0% |
+| Raw total intensity | Finite and greater than zero |
+| Processed M-values | Finite |
+| Probe variance | Finite and greater than zero |
+
+For a CpG probe to be retained, reliable detection was required across all 29 participants.
+
+I also examined the signal intensities and evaluated whether any probes showed zero variance or non-finite methylation values.
+
+Low beta values were not considered a reason for excluding a probe, as they may represent genuinely low levels of methylation rather than poor technical quality.
+
+![Methylation sample detection quality](results/dna_methylation/qc/figures/01_sample_detection_quality_n29.png)
+
+*Sample-level assessment of methylation detection quality.*
+
+### Probe filtering results
+
+Following the additional quality-control procedures, 81 of the 61,161 initially available CpG probes were removed.
+
+| Parameter                           | Result |
+|-------------------------------------|-------:|
+| Participants                        |     29 |
+| Initial CpG probes                  | 61,161 |
+| Excluded CpG probes                 |     81 |
+| Retained CpG probes                 | 61,080 |
+| Proportion of input probes retained | 99.87% |
+
+The final methylation matrix contained no probes with non-finite M-values or zero variance.
+
+![DNA methylation probe filtering](results/dna_methylation/qc/figures/03_probe_filtering_summary_n29.png)
+
+*Summary of the additional probe-filtering procedures applied to the processed methylation dataset.*
+
+![Methylation beta-value distributions](results/dna_methylation/qc/figures/06_beta_distributions_before_after_n29.png)
+
+*Comparison of the methylation beta-value distributions before and after additional probe filtering.*
+
+### Principal component analysis
+
+To get a better understanding of the overall structure of the methylation data, PCA was performed using the 2,000 most variable retained CpG probes.
+
+The distribution of the participants was examined in relation to asthma status, recruitment source, methylation batch, and available clinical and demographic characteristics.
+
+![DNA methylation PCA](results/dna_methylation/qc/figures/08_methylation_pca_group_n29.png)
+
+*Principal component analysis of the filtered DNA methylation M-value matrix.*
+
+As recruitment source and methylation batch were confounded in the selected cohort, their independent contributions to methylation variation could not be estimated within the same statistical model.
+
+### Differential DNA methylation
+
+Differential DNA methylation was assessed using limma (Ritchie et al., 2015).
+
+To maintain consistency between the RNA-seq and DNA methylation analyses, I used the same three statistical models.
+
+| Analysis | Statistical design |
+|------------------------------------|------------------------------------|
+| Primary model | `~ recruitment_source + rnaseq_group` |
+| BAL-adjusted model | `~ recruitment_source + bal_eos_pct + rnaseq_group` |
+| Age/sex-adjusted model | `~ recruitment_source + age + sex + rnaseq_group` |
+
+Before fitting the models, I evaluated the statistical designs to verify whether the asthma-associated coefficient and the corresponding covariates could be estimated.
+
+An additional model accounting for both methylation batch and recruitment source was considered. However, as these variables were confounded, their independent effects could not be estimated.
+
+The differential methylation models were fitted using the filtered M-value matrix.
+
+``` r
+modelo <- limma::lmFit(matriz_m, diseno)
+modelo <- limma::eBayes(modelo, robust = TRUE, trend = FALSE)
+```
+
+Benjamini-Hochberg correction was applied within each model.
+
+In addition to the statistically modeled M-value differences, descriptive differences in mean beta values between participants with asthma and controls were calculated.
+
+These descriptive beta-value differences were not adjusted for recruitment source or the other clinical covariates.
+
+### Differential methylation results
+
+None of the three statistical models identified individual CpG probes that reached statistical significance after multiple-testing correction.
+
+| Statistical model      | Tested CpGs | FDR \< 0.05 | FDR \< 0.10 |
+|------------------------|------------:|------------:|------------:|
+| Primary model          |      61,080 |           0 |           0 |
+| BAL-adjusted model     |      61,080 |           0 |           0 |
+| Age/sex-adjusted model |      61,080 |           0 |           0 |
+
+![Primary differential DNA methylation](results/dna_methylation/differential_methylation/figures/12_methylation_volcano_primary_model_n29.png)
+
+*Differential DNA methylation between participants with asthma and controls using the primary recruitment-adjusted model.*
+
+![BAL-adjusted differential DNA methylation](results/dna_methylation/differential_methylation/figures/12_methylation_volcano_bal_adjusted_model_n29.png)
+
+*Differential DNA methylation after adjustment for BAL eosinophil percentages.*
+
+![Age/sex-adjusted differential DNA methylation](results/dna_methylation/differential_methylation/figures/12_methylation_volcano_age_sex_adjusted_model_n29.png)
+
+*Differential DNA methylation after adjustment for age and sex.*
+
+The volcano plots show the adjusted M-value differences obtained from the corresponding statistical models on the horizontal axis and the negative log10 of the unadjusted p-values on the vertical axis.
+
+Statistical significance was evaluated using Benjamini-Hochberg-adjusted p-values.
+
+Although no individual CpG probes reached statistical significance, I did not want to conclude from this alone that DNA methylation was unrelated to the observed transcriptional changes.
+
+The relatively small cohort, the limited availability of CpG probes, and the large number of statistical tests could all have influenced the ability to detect differential methylation.
+
+I therefore continued with a more gene-centered investigation of the relationship between the two molecular layers.
+
+### Corresponding scripts and outputs
+
+**DNA methylation quality control**
+
+-   [`09_dna_methylation_qc.R`](code/R/09_dna_methylation_qc.R)
+-   [Probe provenance summary](results/dna_methylation/qc/tables/provenance_probe_counts_n29.csv)
+-   [Original and additional filtering criteria](results/dna_methylation/qc/tables/provenance_filtering_history.csv)
+-   [Probe filtering summary](results/dna_methylation/qc/tables/08_probe_filtering_summary_n29.csv)
+-   [Final methylation QC summary](results/dna_methylation/qc/tables/10_final_methylation_qc_n29.csv)
+-   [DNA methylation QC figures](results/dna_methylation/qc/figures/)
+
+**Differential methylation**
+
+-   [`10_differential_methylation.R`](code/R/10_differential_methylation.R)
+-   [Statistical model diagnostics](results/dna_methylation/differential_methylation/tables/15_methylation_model_diagnostics_n29.csv)
+-   [Differential methylation results](results/dna_methylation/differential_methylation/tables/17_differential_methylation_all_models_n29.csv)
+-   [Differential methylation summary](results/dna_methylation/differential_methylation/tables/18_differential_methylation_summary_n29.csv)
+-   [Comparison between statistical models](results/dna_methylation/differential_methylation/tables/22_methylation_model_robustness_n29.csv)
+-   [CpG platform annotation](results/dna_methylation/differential_methylation/tables/24_cpg_platform_annotation_n29.csv)
+
+## 7. Exploratory multi-omics integration
+
+### Rationale and selection of integration methods
+
+The main aim of integrating the two molecular datasets was to investigate whether the transcriptional differences associated with asthma were accompanied by differences in DNA methylation.
+
+Before deciding on an integration strategy, I looked into several available approaches for analyzing matched multi-omics data.
+
+| Method | Main application |
+|------------------------------------|------------------------------------|
+| MultiAssayExperiment | Organization of matched molecular datasets |
+| MOFA2 | Identification of latent factors across molecular layers |
+| MethylMix | Identification of methylation-associated gene expression patterns |
+| mixOmics | Multivariate integration and molecular feature selection |
+| ELMER | Investigation of DNA methylation and gene-regulatory relationships |
+
+Considering the relatively small cohort, limited CpG coverage, and the time available for this project, I decided to use a more gene-centered approach rather than implementing a more complex integration method.
+
+This allowed me to investigate the relationship between the two molecular layers while accounting for recruitment source and the additional clinical and demographic variables.
+
+The integration was divided into two main analyses:
+
+-   **Analysis A:** comparison of differential promoter methylation and differential gene expression across the available genes.
+-   **Analysis B:** a more focused investigation of individual candidate genes.
+
+### Multi-omics data organization
+
+The MultiAssayExperiment package was used to organize the RNA-seq and DNA methylation datasets and maintain participant-level correspondence (Ramos et al., 2017).
+
+The molecular datasets consisted of:
+
+-   Variance-stabilized RNA-seq expression measurements.
+-   Filtered DNA methylation M-values.
+-   Derived DNA methylation beta values.
+-   Shared clinical and demographic metadata.
+
+Participant identifiers were used to construct a sample map linking the RNA-seq and DNA methylation measurements.
+
+This allowed the two molecular datasets to be organized and subsequently extracted in the same participant order.
+
+MultiAssayExperiment was used for data organization rather than as a statistical integration method itself.
+
+### DNA methylation and multi-omics workflow
+
+``` mermaid
+flowchart TD
+    A([Start: DNA methylation and integration])
+    B[/"Processed GEO M-values"/]
+    C[/"Raw IDAT files"/]
+    D[/"Final matched cohort: n = 29"/]
+    E["Additional methylation QC"]
+    F[/"Filtered CpG matrix"/]
+    G["limma: CpG differential methylation"]
+    H["Promoter CpG annotation"]
+    I["Aggregate beta values per gene"]
+    J["Convert mean beta values to M-values"]
+    K["limma: promoter differential methylation"]
+    L[/"DESeq2 expression results"/]
+    M["Gene-level effect integration"]
+    N["Quadrant plots and GO analysis"]
+    O["Candidate-gene selection and coverage"]
+    P[/"VST expression measurements"/]
+    Q["Within-participant association analysis"]
+    R([Integrated biological interpretation])
+
+    A --> B --> E
+    C --> E
+    D --> E
+    E --> F
+    F --> G
+    F --> H --> I --> J --> K
+    K --> M
+    L --> M
+    M --> N --> R
+    M --> O
+    O --> Q
+    P --> Q
+    Q --> R
+```
+
+### Analysis A — Gene-level promoter methylation and gene expression
+
+#### Promoter CpG annotation and aggregation
+
+For the first integration approach, I wanted to investigate whether the genes showing differences in expression between participants with asthma and controls also showed differences in promoter methylation.
+
+The retained CpG probes were annotated using the GPL13534 platform annotation.
+
+I focused on CpG probes annotated to the following genomic regions:
+
+-   **TSS200:** within approximately 200 bp upstream of the annotated transcription start site.
+-   **TSS1500:** approximately 200–1,500 bp upstream of the annotated transcription start site.
+
+These regions were selected because of their potential relevance to transcriptional regulation.
+
+The gene and genomic-region annotations were separated while maintaining the correspondence between the two. Ambiguous annotations and duplicate CpG-gene associations were excluded.
+
+For each gene and participant, the mean beta value was calculated across the unique available promoter-associated CpG probes.
+
+``` r
+sondas_por_gen <- split(
+  mapeo_promotores$cpg_id,
+  mapeo_promotores$gene_symbol
+)
+
+beta_promotores <- t(vapply(
+  sondas_por_gen,
+  function(ids) colMeans(matriz_beta[unique(ids), , drop = FALSE]),
+  numeric(ncol(matriz_beta))
+))
+```
+
+The mean promoter beta values were subsequently converted to M-values for statistical modeling.
+
+``` r
+epsilon <- 1e-6
+
+m_promotores <- beta_promotores
+m_promotores[] <- qlogis(
+  pmin(pmax(beta_promotores, epsilon), 1 - epsilon)
+) / log(2)
+```
+
+A small epsilon value was included to prevent infinite values during the transformation.
+
+Promoters with zero or invalid variance were removed before statistical modeling.
+
+![Promoter CpG coverage](results/multiomics_integration/figures/03_promoter_cpg_coverage_n29.png)
+
+*Number of retained promoter-associated CpG probes available per gene.*
+
+As the number of available CpGs differed considerably between genes, the promoter methylation measurements do not necessarily provide equally detailed information about the methylation state of every promoter.
+
+#### Differential promoter methylation
+
+Differential promoter methylation was assessed using limma with the derived promoter M-values.
+
+The same three statistical models were used as for the individual-CpG and differential gene expression analyses.
+
+The resulting promoter methylation effects were subsequently matched to the DESeq2 gene expression effects using gene symbols.
+
+Ambiguous RNA-seq gene mappings were excluded rather than selecting the feature with the lowest adjusted p-value.
+
+#### Integration of differential molecular effects
+
+To visualize the relationship between differential promoter methylation and differential gene expression, I generated quadrant plots using ggplot2.
+
+The integrated effects were divided into four main categories.
+
+| Promoter methylation | Gene expression  | Direction of effects |
+|----------------------|------------------|----------------------|
+| Higher in asthma     | Lower in asthma  | Opposite             |
+| Lower in asthma      | Higher in asthma | Opposite             |
+| Higher in asthma     | Higher in asthma | Same                 |
+| Lower in asthma      | Lower in asthma  | Same                 |
+
+Although promoter methylation is often associated with transcriptional repression, this relationship can depend on the specific genomic region and biological context.
+
+I therefore considered both opposite and same-direction molecular effects.
+
+A total of **7,684 genes** could be integrated for each of the three statistical models.
+
+| Statistical model | Integrated genes | Genes significant at both molecular levels |
+|------------------------|-----------------------:|-----------------------:|
+| Primary model | 7,684 | 0 |
+| BAL-adjusted model | 7,684 | 0 |
+| Age/sex-adjusted model | 7,684 | 0 |
+
+![Primary model multi-omics quadrant plot](results/multiomics_integration/figures/05_quadrant_primary_model_n29.png)
+
+*Comparison of differential promoter methylation and differential gene expression for the primary model.*
+
+![BAL-adjusted multi-omics quadrant plot](results/multiomics_integration/figures/05_quadrant_bal_adjusted_model_n29.png)
+
+*Comparison of the molecular effects after adjustment for BAL eosinophil percentages.*
+
+![Age/sex-adjusted multi-omics quadrant plot](results/multiomics_integration/figures/05_quadrant_age_sex_adjusted_model_n29.png)
+
+*Comparison of the molecular effects after adjustment for age and sex.*
+
+Although several genes showed differences in either gene expression or promoter methylation, none reached statistical significance at both molecular levels.
+
+The quadrant plots were therefore used to investigate the overall distribution and direction of the estimated molecular effects rather than to establish statistically supported joint molecular changes.
+
+#### Functional annotation
+
+I also wanted to investigate whether the genes showing opposite directions of promoter methylation and gene expression were associated with particular biological processes.
+
+For this, GO Biological Process over-representation analysis was performed using a hypergeometric test followed by Benjamini-Hochberg correction.
+
+The background consisted of the corresponding integrated genes with available RNA-seq statistical information and GO Biological Process annotation.
+
+None of the evaluated biological processes remained significant after multiple-testing correction.
+
+As the genes were selected based on their observed molecular effects, this analysis was considered exploratory.
+
+### Analysis B — Individual candidate-gene investigation
+
+#### Candidate selection based on RNA-seq results
+
+For the second integration approach, I wanted to investigate the genes that remained significantly upregulated across all three differential gene expression models.
+
+These were CLCA1, CST1, and CEACAM21.
+
+However, before investigating their methylation levels, I first assessed whether promoter-associated CpG probes were available for these genes in the filtered methylation dataset.
+
+| Gene | Significant across all three RNA-seq models | Retained promoter CpGs |
+|------------------------|------------------------|-----------------------:|
+| CLCA1 | Yes | 0 |
+| CST1 | Yes | 0 |
+| CEACAM21 | Yes | 0 |
+
+Unfortunately, no retained promoter-associated CpG probes were available for any of the three genes.
+
+This meant that I could not directly investigate whether the consistent transcriptional differences observed for these genes were associated with differences in their promoter methylation.
+
+However, the absence of available CpG measurements should not be interpreted as evidence that these genes are not regulated through DNA methylation.
+
+#### Candidate selection based on promoter methylation
+
+As the RNA-seq candidate genes could not be investigated at the promoter methylation level, I also examined the results obtained from the differential promoter methylation analysis.
+
+One gene that caught my attention was **SYNM**, which encodes synemin, an intermediate filament-associated protein.
+
+SYNM showed a significant promoter methylation difference in the primary recruitment-adjusted model.
+
+Two retained promoter-associated CpG probes were available for this gene.
+
+The additional investigation of SYNM was therefore based on the promoter methylation results rather than its selection as an RNA-seq candidate.
+
+### Exploratory characterization of SYNM
+
+To get a better understanding of the observed promoter methylation difference, I investigated the individual CpG methylation values, the aggregated promoter methylation measurements, and the corresponding gene expression values.
+
+| Statistical model      | SYNM promoter methylation FDR |
+|------------------------|------------------------------:|
+| Primary model          |                         0.041 |
+| BAL-adjusted model     |               Not significant |
+| Age/sex-adjusted model |               Not significant |
+
+Although the aggregated promoter methylation was significant in the primary model, neither of the individual CpG probes reached statistical significance after multiple-testing correction.
+
+![SYNM promoter methylation](results/multiomics_integration/figures/23_SYNM_promoter_methylation_n29.png)
+
+*Aggregated SYNM promoter methylation levels in participants with asthma and controls.*
+
+![Individual SYNM promoter CpGs](results/multiomics_integration/figures/26_SYNM_individual_promoter_cpgs_n29.png)
+
+*Methylation levels of the two retained promoter-associated CpG probes for SYNM.*
+
+As the promoter methylation result was no longer statistically significant after additional covariate adjustment, I wanted to investigate its relationship with BAL eosinophil percentages in more detail.
+
+### Association between SYNM methylation and BAL eosinophils
+
+The relationship between SYNM promoter methylation and BAL eosinophil percentages was evaluated using linear regression while accounting for asthma status and recruitment source.
+
+An association between promoter methylation and BAL eosinophil percentages was observed, with a nominal p-value of 0.0016.
+
+![SYNM methylation and BAL eosinophils](results/multiomics_integration/figures/24_SYNM_methylation_bal_eosinophils_n29.png)
+
+*Exploratory relationship between SYNM promoter methylation and BAL eosinophil percentages.*
+
+Although this association was interesting in relation to the changes observed after BAL adjustment, it does not establish that eosinophilic inflammation mediates the observed promoter methylation difference.
+
+As SYNM was selected after examining the differential promoter methylation results, this additional association was considered exploratory.
+
+### Association between SYNM methylation and gene expression
+
+In addition to investigating the relationship with BAL eosinophils, I also wanted to determine whether the SYNM promoter methylation measurements were associated with its corresponding gene expression measurements within the same participants.
+
+Spearman correlation was used to investigate the relationship between promoter beta values and variance-stabilized gene expression.
+
+| Parameter                        | Result |
+|----------------------------------|-------:|
+| Spearman correlation coefficient |  -0.14 |
+| Nominal p-value                  |  0.468 |
+
+![SYNM methylation and gene expression](results/multiomics_integration/figures/25_SYNM_methylation_expression_n29.png)
+
+*Exploratory within-participant association between SYNM promoter methylation and variance-stabilized gene expression.*
+
+The observed correlation was weak and did not reach statistical significance.
+
+Additional covariate-adjusted regression models were also evaluated to further explore this relationship.
+
+Overall, the available results did not establish a statistically supported association between SYNM promoter methylation and its gene expression.
+
+Although SYNM showed an interesting promoter methylation difference in the primary model, I considered it a candidate for future investigation rather than evidence of methylation-mediated transcriptional regulation in asthma.
 
 ### Interpretation of the integrated results
-The integrated analysis revealed a contrast between gene-expression and DNA methylation findings.
-Several epithelial-associated genes, particularly CDH26, SCEL, and KRT18, showed significant expression differences between participants with asthma and controls.
-However, the targeted methylation-expression analysis did not identify significant associations after multiple-testing correction.
-Importantly, only ten structural genes had eligible CpG measurements, and some significantly differentially expressed genes, including CDH26 and SCEL, lacked CpG coverage within the selected annotated regions.
-The absence of available CpGs does not indicate the absence of epigenetic regulation.
-Overall, these results do not provide robust evidence that methylation variation within the retained CpG regions explains the observed expression differences in the selected structural epithelial genes.
-Supporting tables:
-- [Structural-gene methylation coverage](results/dna_methylation/tables/08_structural_barrier_multiomics_coverage.csv)
-- [Structural methylation-expression models](results/dna_methylation/tables/09_barrier_methylation_expression_sensitivity.csv)
-- [Exploratory CpG-gene associations](results/dna_methylation/tables/10_exploratory_methylation_expression_pairs.csv)
-- [Multi-omics sensitivity analysis](results/dna_methylation/tables/11_exploratory_multiomics_sensitivity.csv)
-- [Summary by analysis level](results/dna_methylation/tables/12_summary_by_analysis_level.csv)
+
+The two integration approaches allowed me to investigate the relationship between DNA methylation and gene expression from different perspectives.
+
+However, neither approach provided strong statistical evidence that the observed transcriptional differences were accompanied by corresponding changes in DNA methylation within the investigated promoter regions.
+
+One of the main difficulties I encountered was the limited availability of CpG probes associated with the genes that showed the most interesting RNA-seq results.
+
+The candidate-gene analysis of SYNM provided an additional observation concerning promoter methylation and BAL eosinophil percentages, but its relationship with gene expression could not be established.
+
+These findings do not exclude a possible contribution of DNA methylation or other epigenetic mechanisms to asthma-associated transcriptional regulation.
+
+### Corresponding script and outputs
+
+-   [`11_multiomics_integration.R`](code/R/11_multiomics_integration.R)
+
+**Multi-omics data organization and promoter coverage**
+
+-   [MultiAssayExperiment summary](results/multiomics_integration/tables/02_multiassay_experiment_summary_n29.csv)
+-   [Promoter CpG-gene mapping](results/multiomics_integration/tables/05_unique_promoter_cpg_gene_mapping_n29.csv)
+-   [Promoter gene coverage](results/multiomics_integration/tables/06_promoter_gene_coverage_n29.csv)
+-   [Promoter annotation summary](results/multiomics_integration/tables/07_promoter_annotation_summary_n29.csv)
+
+**Analysis A — Gene-level integration**
+
+-   [Differential promoter methylation](results/multiomics_integration/tables/11_differential_promoter_methylation_n29.csv)
+-   [Integrated methylation and gene expression results](results/multiomics_integration/tables/13_integrated_methylation_expression_n29.csv)
+-   [Multi-omics integration summary](results/multiomics_integration/tables/14_multiomics_integration_summary_n29.csv)
+-   [Quadrant gene counts](results/multiomics_integration/tables/15_quadrant_gene_counts_n29.csv)
+-   [Promoter coverage sensitivity analysis](results/multiomics_integration/tables/18_promoter_coverage_sensitivity_n29.csv)
+-   [GO Biological Process over-representation analysis](results/multiomics_integration/tables/21_inverse_candidates_go_enrichment_n29.csv)
+
+**Analysis B — Candidate-gene investigation**
+
+-   [RNA-seq candidate promoter coverage](results/multiomics_integration/tables/23_candidate_gene_promoter_coverage_n29.csv)
+-   [RNA-seq candidate selection evidence](results/multiomics_integration/tables/44_rnaseq_candidate_selection_evidence_n29.csv)
+-   [SYNM methylation model comparison](results/multiomics_integration/tables/42_SYNM_methylation_model_comparison_n29.csv)
+-   [SYNM individual CpG results](results/multiomics_integration/tables/43_SYNM_individual_cpg_results_n29.csv)
+-   [SYNM integrated results](results/multiomics_integration/tables/49_SYNM_integrated_results_n29.csv)
+-   [SYNM adjusted BAL association](results/multiomics_integration/tables/53_SYNM_adjusted_BAL_association_n29.csv)
+-   [SYNM Spearman correlation](results/multiomics_integration/tables/55_SYNM_spearman_correlation_n29.csv)
+-   [SYNM final summary](results/multiomics_integration/tables/57_SYNM_final_summary_n29.csv)
 
 ## 8. Discussion
-### Transcriptomic changes in asthma
-The primary RNA-seq analysis identified 99 differentially expressed Ensembl gene features at FDR < 0.05.
-Several of the strongest expression signals involved genes associated with airway inflammation, epithelial differentiation, and secretory processes, including CLCA1 and CST1.
-Hallmark GSEA identified positive enrichment of inflammatory signaling pathways, including interferon responses and TNFA signaling via NF-κB.
-GO Biological Process analysis further revealed positive enrichment of immune-related processes and negative enrichment of several translation-associated pathways.
-These findings indicate broad transcriptional differences between participants with asthma and healthy controls.
-However, because the analysis was performed on bulk molecular data, some differences may reflect variation in cell composition rather than changes occurring within individual epithelial cell populations.
 
-### Epithelial differentiation and ciliary processes
-Exploratory examination of epithelial-related GSEA results identified significant negative enrichment of pathways associated with ciliary organization and microtubule-based transport.
-In contrast, keratinization was positively enriched in both GO and Reactome.
-These findings suggest that asthma-associated transcriptional differences extend beyond inflammatory signaling and include epithelial differentiation- and cilia-associated biological programs.
-The targeted structural-gene analysis provided complementary findings.
-CDH26, SCEL, and KRT18 were significantly differentially expressed, whereas the selected canonical tight-junction-associated genes were not.
-Together, these findings are consistent with heterogeneous epithelial-associated transcriptional changes rather than a uniform alteration of all structural barrier components.
-However, pathway enrichment does not demonstrate impaired ciliary activity, altered junction protein localization, or increased epithelial permeability.
+### Transcriptional differences in the asthmatic bronchial epithelium
 
-### Epithelial barrier interpretation
-The epithelial barrier is regulated through several mechanisms, including cell-cell adhesion, cytoskeletal organization, epithelial differentiation, mucus production, and immune signaling.
-The selected 17-gene panel investigated only part of this biological system.
-Although some structural and differentiation-associated genes were differentially expressed, the analysis did not reveal a consistent significant change across canonical tight-junction components.
-This distinction is important because epithelial barrier function depends on protein abundance, localization, junction assembly, and cellular organization, which cannot be measured directly using bulk RNA-seq.
-The results therefore support hypotheses about altered epithelial regulation, but do not establish structural barrier disruption.
+The RNA-seq analysis identified considerable differences in gene expression between participants with asthma and healthy controls.
 
-### DNA methylation and gene expression
-The primary DNA methylation analysis identified no significant CpGs at FDR < 0.05 among the 61,161 evaluated sites.
-The targeted structural-gene integration included ten genes with eligible CpG measurements. None of the corresponding methylation-expression associations was significant after multiple-testing correction.
-A separate exploratory analysis of 29 candidate CpG-gene pairs identified two associations involving GJB2 in the primary model, but these did not remain significant after additional adjustment for age and sex.
-Consequently, the available results do not provide robust evidence that DNA methylation variation explains the observed epithelial-associated transcriptional differences.
-This conclusion is restricted to the available CpG measurements, selected regions, statistical models, and sample population.
-It does not exclude possible epigenetic regulation through unmeasured CpG sites or other molecular mechanisms.
+However, what I found particularly interesting was how much the differential expression results changed after accounting for BAL eosinophil percentages.
+
+While the primary model identified 781 significantly differentially expressed gene features, only eight remained significant in the BAL-adjusted model.
+
+This suggests that the observed asthma-associated transcriptional differences are closely related to the inflammatory characteristics of the selected participants, although the reduction in statistical significance does not establish a causal relationship.
+
+Three genes, CLCA1, CST1, and CEACAM21, remained significantly upregulated across all three statistical models.
+
+The persistent upregulation of CLCA1 and CST1 was particularly interesting when considered together with the enrichment of epithelial-associated and goblet cell-associated transcriptional programs.
+
+### Epithelial differentiation and barrier-related processes
+
+As my original interest was the bronchial epithelial barrier, I wanted to distinguish between transcriptional differences associated with structural epithelial components and those associated with other epithelial functions.
+
+The combination of gene-set enrichment and targeted epithelial gene analysis provided information about several aspects of airway epithelial biology, including epithelial differentiation, mucociliary processes, cell junctions, and inflammatory responses.
+
+However, I also became aware during this project that investigating epithelial barrier-associated genes is not the same as directly investigating epithelial barrier function.
+
+For example, changes in the expression of genes associated with tight junctions do not necessarily reflect changes in protein localization or junction organization.
+
+Similarly, enrichment of goblet cell-associated transcriptional signatures could reflect differences in cellular composition, changes in cellular transcriptional states, or a combination of both.
+
+The RNA-seq findings should therefore be interpreted as differences in transcriptional programs associated with asthma rather than direct evidence of altered epithelial barrier permeability.
+
+### DNA methylation and its relationship with gene expression
+
+Unlike the RNA-seq analysis, the individual-CpG differential methylation analysis did not identify statistically significant differences after multiple-testing correction.
+
+I also investigated the relationship between the two molecular layers at gene level and through a more focused candidate-gene approach.
+
+Although 7,684 genes could be integrated in the promoter-level analysis, none showed significant differences at both molecular levels.
+
+One of the main limitations I encountered was the limited CpG coverage of the publicly available processed dataset.
+
+This became particularly apparent when I wanted to investigate CLCA1, CST1, and CEACAM21, as none of these genes had retained promoter-associated CpG measurements.
+
+The additional investigation of SYNM provided an interesting observation concerning promoter methylation and BAL eosinophils. However, a statistically significant relationship between its promoter methylation and gene expression could not be established.
+
+So although the molecular integration did not provide strong evidence that DNA methylation explains the observed transcriptional differences, I also could not exclude the potential contribution of DNA methylation in regions that were not represented in the available dataset.
 
 ### Limitations
-Several limitations should be considered when interpreting the results.
-- The expanded cohort remained relatively small (n = 31), limiting statistical power.
-- Recruitment source and methylation batch were confounded.
-- Sequencing depth and atypical expression signatures may influence transcriptomic analyses.
-- Bulk molecular measurements cannot distinguish cell-intrinsic regulation from differences in cellular composition.
-- The methylation dataset contained a restricted subset of CpG probes, limiting the available coverage for gene-level integration.
-- Several candidate-gene, pathway, and CpG analyses were exploratory or informed by previous results.
-- The epithelial-related pathway analysis used a post hoc keyword-based selection, and related gene sets may share substantial gene overlap.
-- The equivalence margin used in the structural-gene analysis was selected retrospectively.
-- Gene expression and DNA methylation measurements do not directly establish epithelial permeability or causal regulation.
-Maternal asthma history was strongly imbalanced between groups. Nine of the fourteen participants with asthma and available maternal-history information (64.3%) reported maternal asthma, compared with one of sixteen controls (6.3%).
-One participant with asthma had missing maternal-history information.
-Because maternal asthma was closely associated with asthma status in this cohort, their independent contributions could not be reliably distinguished using the available sample size.
-Consequently, some asthma-associated molecular patterns may also reflect familial background.
+
+Several limitations should be taken into consideration when interpreting the findings of this project.
+
+**Study population and statistical power**
+
+-   The final cohort consisted of only 29 participants, which limits the statistical power of the molecular analyses.
+-   The participants were selected using specific eligibility criteria, limiting the generalizability of the results to other asthma populations.
+-   Recruitment source and methylation batch were confounded and could not be estimated independently.
+-   Maternal asthma history represents an additional clinical characteristic that could contribute to the observed molecular differences.
+
+**RNA-seq analysis**
+
+-   The sample-exclusion criterion was selected during exploratory quality control rather than being independently prespecified.
+-   Sequencing depth and read retention differed between the samples.
+-   The fragment-length parameters used during single-end Salmon quantification were not independently validated.
+-   Bulk RNA-seq measurements cannot distinguish cell-intrinsic gene regulation from differences in cellular composition.
+-   The RNA-seq-derived cellular signatures do not directly estimate cell-type proportions.
+-   BAL eosinophil adjustment does not establish whether eosinophilic inflammation causes or mediates the observed transcriptional differences.
+
+**DNA methylation analysis**
+
+-   Only a restricted subset of the original platform CpG probes was available in the processed GEO dataset.
+-   The complete original probe-filtering history could not be reconstructed.
+-   Several RNA-seq candidate genes lacked available promoter-associated CpG probes.
+-   The additional raw-data quality control did not reconstruct the complete methylation dataset from the original IDAT files.
+-   Promoter aggregation may obscure differences between individual CpG sites.
+
+**Multi-omics integration and targeted analyses**
+
+-   The promoter-level integration compared separately estimated molecular effects rather than performing a formal joint statistical test.
+-   Several candidate-gene and pathway analyses were informed by the previously obtained results.
+-   The equivalence margin was selected retrospectively.
+-   SYNM was selected after examining the differential promoter methylation results.
+-   The candidate-level association results should therefore be considered exploratory.
+-   The observational nature of the study does not allow causal epigenetic regulation to be established.
+
+### Future directions
+
+If I were to continue this project, one of the first things I would want to investigate further is the availability of the original methylation measurements.
+
+Repeating the methylation preprocessing directly from the raw IDAT files could potentially provide more extensive CpG coverage and allow some of the genes identified through RNA-seq to be investigated in more detail.
+
+I would also be interested in further investigating the contribution of cellular composition and epithelial differentiation to the observed transcriptional differences, ideally using cell-type-resolved molecular data.
+
+In addition, independent validation of the observed expression differences and direct measurements of epithelial barrier function would be necessary to determine their functional relevance.
 
 ## 9. Conclusions
-This exploratory multi-omics study identified significant asthma-associated differences in gene expression and enrichment of biological pathways related to immune responses, protein synthesis, and epithelial-associated processes.
-Targeted pathway analysis revealed negative enrichment of cilia- and microtubule-associated gene sets and positive enrichment of keratinization-related gene sets.
-Within the structural epithelial gene panel, CDH26, SCEL, and KRT18 were significantly differentially expressed.
-In contrast, canonical tight-junction-related pathways were not significantly enriched in the primary analysis, and none of the selected tight-junction genes reached genome-wide significance.
-DNA methylation analysis identified no CpGs at FDR < 0.05. Exploratory methylation-expression associations were not robust after demographic adjustment and multiple-testing correction.
-**Overall, the findings support asthma-associated changes in inflammatory and epithelial-related transcriptional programs, but do not establish DNA methylation-mediated epithelial barrier dysfunction.**
-The results should be considered hypothesis-generating.
-Larger cohorts, more complete CpG coverage, cell-type-resolved molecular profiling, independent replication, and functional epithelial barrier measurements would be necessary to investigate these mechanisms further.
----
+
+For this project, I investigated transcriptional differences between participants with asthma and healthy controls and explored whether these differences came with changes in DNA methylation.
+
+The final RNA-seq analysis identified 781 significantly differentially expressed gene features in the primary model. The results were considerably influenced by adjustment for BAL eosinophil percentages, although CLCA1, CST1, and CEACAM21 remained significantly upregulated across all three statistical models.
+
+The gene-set enrichment and targeted epithelial analyses suggested alterations in inflammatory responses and epithelial-associated transcriptional programs, including epithelial differentiation and mucociliary processes.
+
+In contrast, none of the 61,080 retained individual CpG probes reached statistical significance after multiple-testing correction.
+
+The gene-level promoter integration also did not identify genes with statistically significant differences at both molecular levels.
+
+Although the additional investigation of SYNM identified an interesting promoter methylation result and an association with BAL eosinophil percentages, a statistically significant relationship with its gene expression could not be established.
+
+**Overall, the findings suggest asthma-associated alterations in inflammatory and epithelial-related transcriptional programs, but do not establish that these changes are mediated by DNA methylation or reflect direct alterations in epithelial barrier function.**
+
+Considering the observational and exploratory nature of this project, the obtained results provide a starting point for further investigation rather than confirmation of specific regulatory mechanisms.
+
+------------------------------------------------------------------------
+
 ## 10. Reproducibility and project organization
+
 ### Analysis scripts
-All analytical scripts are maintained in the `code/` directory.
+
+The final analytical scripts are organized according to the different stages of the computational workflow.
+
+Although several of the scripts were modified and expanded throughout the project, the repository contains the final versions of the scripts rather than all of the intermediate versions.
+
+#### Bash scripts
+
 | Analysis stage | Script |
-|---|---|
+|------------------------------------|------------------------------------|
+| Download SRA sequencing data | [`01_download.sh`](code/bash/01_download.sh) |
+| Convert SRA files to FASTQ | [`02_fastq.sh`](code/bash/02_fastq.sh) |
+| Initial FastQC and MultiQC | [`03_fastqc_pretrim.sh`](code/bash/03_fastqc_pretrim.sh) |
+| Read preprocessing and adapter trimming | [`04_fastp.sh`](code/bash/04_fastp.sh) |
+| Post-trimming quality control | [`05_fastqc_posttrim.sh`](code/bash/05_fastqc_posttrim.sh) |
+| Salmon indexing and transcript quantification | [`06_salmon.sh`](code/bash/06_salmon.sh) |
+| Salmon MultiQC report | [`07_multiqc_salmon.sh`](code/bash/07_multiqc_salmon.sh) |
+
+#### R scripts
+
+| Analysis stage | Script |
+|------------------------------------|------------------------------------|
 | GEO methylation metadata | [`01_download_metadata.R`](code/R/01_download_metadata.R) |
-| RNA-seq metadata and matching | [`02_rnaseq_metadata.R`](code/R/02_rnaseq_metadata.R) |
-| Clinical exploratory analysis | [`03_clinical_eda.R`](code/R/03_clinical_eda.R) |
-| Salmon transcript import | [`04_salmon_tx_import.R`](code/R/04_salmon_tx_import.R) |
-| Differential expression | [`05_deseq2.R`](code/R/05_deseq2.R) |
-| Epithelial barrier genes | [`06_epithelial_barrier_genes.R`](code/R/06_epithelial_barrier_genes.R) |
-| GSEA and pathway analysis | [`07_gsea.R`](code/R/07_gsea.R) |
-| DNA methylation and integration | [`08_dna_methylation.R`](code/R/08_dna_methylation.R) |
-RNA-seq preprocessing scripts are stored in [`code/bash/`](code/bash/).
-Main outputs are organized under [`results/`](results/), with separate directories for gene expression, epithelial barrier analyses, GSEA, and DNA methylation.
+| RNA-seq metadata and participant matching | [`02_rnaseq_metadata.R`](code/R/02_rnaseq_metadata.R) |
+| Clinical exploratory data analysis | [`03_clinical_eda.R`](code/R/03_clinical_eda.R) |
+| Salmon transcript import and gene-level summarization | [`04_salmon_tx_import.R`](code/R/04_salmon_tx_import.R) |
+| RNA-seq sample-level quality control | [`05_rnaseq_sample_qc.R`](code/R/05_rnaseq_sample_qc.R) |
+| Differential gene expression | [`06_deseq2.R`](code/R/06_deseq2.R) |
+| Epithelial barrier-associated gene analysis | [`07_epithelial_barrier_genes.R`](code/R/07_epithelial_barrier_genes.R) |
+| Gene-set enrichment and cell-associated signatures | [`08_gsea.R`](code/R/08_gsea.R) |
+| DNA methylation quality control and probe provenance | [`09_dna_methylation_qc.R`](code/R/09_dna_methylation_qc.R) |
+| Differential DNA methylation | [`10_differential_methylation.R`](code/R/10_differential_methylation.R) |
+| Multi-omics integration | [`11_multiomics_integration.R`](code/R/11_multiomics_integration.R) |
+
+### Repository structure
+
+The main analytical scripts are stored in `code/`, while the corresponding analytical outputs are organized in `results/`.
+
+``` text
+asma_multiomics/
+├── code/
+│   ├── bash/
+│   └── R/
+│       └── utils/
+├── data/
+│   └── metadata/
+├── results/
+│   ├── clinical_eda/
+│   ├── quality_control/
+│   ├── gene_expression/
+│   ├── epithelial_barrier/
+│   ├── gsea/
+│   ├── dna_methylation/
+│   │   ├── qc/
+│   │   └── differential_methylation/
+│   └── multiomics_integration/
+└── README.md
+```
+
+This structure represents the main analytical components of the project rather than a complete overview of all files retained locally.
 
 ### Computational environment
-The software environment is documented in [`data/metadata/software_environment.md`](data/metadata/software_environment.md), including the R version, operating system, package versions, and session information.
-Technical decisions, troubleshooting, processing parameters, storage organization, and methodological changes are recorded in the [`Dry Lab Journal`](DRY_LAB_JOURNAL.md).
+
+Throughout the project, I worked with Bash and R on my personal laptop, using an external drive for the storage of larger files.
+
+Due to the size of the decoy-aware Salmon index and the available memory on my laptop, part of the computational workflow was performed remotely on my supervisor's computer.
+
+The remote computational environment was accessed through SSH using Tailscale.
+
+Some of the main software versions used throughout the project are listed below.
+
+| Software                     | Version     |
+|------------------------------|-------------|
+| R                            | 4.5.3       |
+| Salmon                       | 2.8.0       |
+| fastp                        | 1.4.0       |
+| MultiQC                      | 1.35        |
+| fasterq-dump                 | 3.4.1       |
+| Ensembl reference annotation | Release 115 |
+
+Additional R package versions, statistical parameters, model formulas, and session information are documented in the corresponding analytical outputs.
 
 ### Input and output file formats
+
 | Method | Required input | Main output |
-|---|---|---|
-| FastQC | FASTQ / FASTQ.gz | HTML and ZIP QC reports |
-| fastp / Cutadapt | FASTQ / FASTQ.gz | Processed FASTQ files |
-| MultiQC | Tool-generated QC reports | HTML reports and summary tables |
-| Salmon | Processed FASTQ and decoy-aware reference index | `quant.sf` and auxiliary metadata |
-| tximport | `quant.sf` and transcript-to-gene mapping | Gene-level counts and abundances as R objects |
-| DESeq2 | Gene-level counts and matched metadata | Differential-expression CSV and RDS |
-| GSEA | Ranked gene statistics and gene-set definitions | Enrichment tables and figures |
-| Methylation QC | GEO CpG measurements and matched metadata | M-value and beta-value matrices and QC figures |
-| limma | M-value matrix and model metadata | Differential-methylation CSV |
-| Multi-omics integration | M-values, VST expression, CpG annotation, and metadata | CpG-gene association tables and figures |
-Raw and processed FASTQ files, together with large reference files, are retained separately on external storage.
-The active project contains scripts, metadata, available intermediate results, and figures required for downstream interpretation.
-Full reproduction of raw-read processing requires access to the original sequencing files and reference data.
+|------------------------|------------------------|------------------------|
+| SRA Toolkit | SRA accession identifiers | SRA and FASTQ files |
+| FastQC | FASTQ files | HTML and ZIP QC reports |
+| fastp / Cutadapt | FASTQ files | Processed FASTQ files and trimming reports |
+| MultiQC | Tool-generated QC reports | Combined quality-control reports |
+| Salmon | Processed FASTQ files and decoy-aware index | `quant.sf` and auxiliary metadata |
+| tximport | Salmon quantification outputs and transcript-to-gene mapping | Gene-level abundance estimates |
+| RNA-seq sample QC | Gene-level abundance estimates and metadata | QC tables, figures, and refined cohort |
+| DESeq2 | Gene-level counts and matched metadata | Differential expression results and fitted models |
+| Epithelial gene analysis | DESeq2 results and gene annotation | Targeted gene-level tables and figures |
+| GSEA | Ranked gene statistics and gene-set definitions | Enrichment results and figures |
+| Methylation QC | Processed GEO measurements, raw IDAT files, and metadata | Filtered methylation matrices and QC reports |
+| limma | Filtered M-values and matched metadata | Differential methylation results |
+| MultiAssayExperiment | Matched molecular matrices and participant metadata | Organized multi-omics data object |
+| Multi-omics integration | RNA-seq results, methylation measurements, and CpG annotation | Integrated effect estimates and exploratory association results |
+
+### Reproducing the computational workflow
+
+The Bash and R scripts were developed to be executed from the root directory of the project.
+
+The raw sequencing files and reference files need to be available in their corresponding local project directories before running the RNA-seq preprocessing and quantification scripts.
+
+Following the generation of the Salmon quantification outputs, the R scripts can be executed according to their analytical dependencies.
+
+The final RNA-seq sample manifest generated during sample-level quality control is required for the subsequent molecular analyses involving the final cohort of 29 participants.
+
+The clinical exploratory data analysis includes both the expanded cohort and the final cohort and therefore requires the corresponding sample manifests.
+
+The initial clinical analysis in `03_clinical_eda.R` can be performed using the expanded cohort of 31 participants. However, the final cohort comparison and updated clinical Table 1 require the n = 29 sample manifest generated by `05_rnaseq_sample_qc.R`.
+
+This final part of the clinical analysis should therefore be executed after RNA-seq sample-level quality control.The DNA methylation QC script requires the original processed n = 31 methylation M-value matrix as an input, in addition to the final n = 29 sample manifest and the corresponding raw IDAT files.
+
+During the initial DNA methylation analysis, this matrix was constructed by matching CpG identifiers across the processed GEO sample tables and removing probes with non-finite measurements in any of the 31 participants.
+
+The resulting matrix contained 61,161 CpG probes and 31 participants and was stored locally at:
+
+`results/dna_methylation/methylation_mvalues_n31.rds`
+
+As the construction of this initial matrix is no longer included in the final analytical scripts, the matrix must be available locally or reconstructed from the processed GEO measurements before executing `09_dna_methylation_qc.R`.The multi-omics integration script requires the completed differential gene expression analysis, the filtered methylation matrices, and the corresponding CpG annotation and differential methylation results.
+
+### Statistical analysis hierarchy
+
+The analyses were divided into different levels to distinguish the main statistical comparisons from subsequent exploratory investigations.
+
+| Analysis level | Approach |
+|------------------------------------|------------------------------------|
+| Primary | Recruitment-adjusted differential gene expression and differential methylation |
+| Secondary | Additional adjustment for BAL eosinophil percentages or age and sex |
+| Sensitivity | Alternative sample inclusion, promoter coverage, and statistical model comparisons |
+| Exploratory | Targeted epithelial gene analysis, equivalence assessment, cellular signatures, promoter-level integration, and individual candidate-gene investigations |
+
+The primary and secondary models address different aspects of the relationship between asthma status and the molecular measurements.
+
+The exploratory analyses were used to further investigate observations made throughout the project and should not be considered independent confirmatory analyses.
+
+### Methodological documentation
+
+Additional methodological information is provided alongside the analytical results.
+
+This includes the statistical models, selected analysis parameters, software versions, and some of the methodological literature used to develop the computational workflow.
+
+-   [Epithelial analysis package versions](results/epithelial_barrier/tables/14_epithelial_package_versions_n29.csv)
+-   [GSEA analysis parameters](results/gsea/tables/32_gsea_analysis_parameters_n29.csv)
+-   [GSEA package versions](results/gsea/tables/33_gsea_package_versions_n29.csv)
+-   [DNA methylation analysis parameters](results/dna_methylation/differential_methylation/tables/31_methylation_analysis_parameters_n29.csv)
+-   [DNA methylation statistical formulas](results/dna_methylation/differential_methylation/tables/32_methylation_model_formulas_n29.csv)
+-   [DNA methylation package versions](results/dna_methylation/differential_methylation/tables/33_methylation_package_versions_n29.csv)
+-   [Multi-omics method selection](results/multiomics_integration/tables/32_multiomics_method_selection_n29.csv)
+-   [Alternative integration methods](results/multiomics_integration/tables/33_alternative_integration_methods_n29.csv)
+-   [Multi-omics analysis parameters](results/multiomics_integration/tables/34_multiomics_analysis_parameters_n29.csv)
+-   [Multi-omics statistical formulas](results/multiomics_integration/tables/35_multiomics_model_formulas_n29.csv)
+-   [Multi-omics package versions](results/multiomics_integration/tables/36_multiomics_package_versions_n29.csv)
+-   [Methodological sources](results/multiomics_integration/tables/37_multiomics_methodological_sources_n29.csv)
+
+### Data availability
+
+The original sequencing and DNA methylation data are publicly available through the Gene Expression Omnibus and Sequence Read Archive.
+
+However, due to the size of the raw sequencing files, reference indexes, and molecular data objects, not all files generated throughout the project are included in this repository.
+
+The following files are retained separately on external storage:
+
+-   Raw SRA and FASTQ files.
+-   Processed FASTQ files.
+-   Reference genome and transcriptome files.
+-   Salmon reference indexes.
+-   Individual Salmon quantification outputs.
+-   Raw DNA methylation IDAT files.
+-   Large intermediate R objects and molecular matrices.
+
+Participant-level sample manifests and clinical information are also retained locally and are not intended for public redistribution through this repository.
+
+The repository mainly contains the final computational scripts, analytical summaries, and figures used to interpret the findings.
+
+### Dry Lab Journal
+
+In addition to this GitHub repository, I maintained a separate Dry Lab Journal throughout the project.
+
+While this repository mainly documents the final computational workflow and its corresponding analytical results, the purpose of the journal was to document how the project developed throughout my research stay.
+
+This includes the initial cohort selection, intermediate analyses, methodological changes, troubleshooting, discussions with my supervisor, and personal reflections on the research process.
+
+Intermediate script versions and outputs were not systematically archived throughout the project. Therefore, some of the earlier analytical results described in the journal are no longer directly represented by the final scripts and outputs included in this repository.
 
 ## 11. References
+
 ### Original dataset publication
-1. Magnaye KM, et al. (2022). DNA methylation signatures in airway cells from adult children of asthmatic mothers reflect subtypes of severe asthma. *Proceedings of the National Academy of Sciences*, 119(24), e2116467119. https://doi.org/10.1073/pnas.2116467119
+
+1.  Magnaye KM, et al. (2022). DNA methylation signatures in airway cells from adult children of asthmatic mothers reflect subtypes of severe asthma. *Proceedings of the National Academy of Sciences*, 119(24), e2116467119. <https://doi.org/10.1073/pnas.2116467119>
 
 ### Biological background and epithelial barrier function
-1. Loxham M, Davies DE. (2017). Phenotypic and genetic aspects of epithelial barrier function in asthmatic patients. *Journal of Allergy and Clinical Immunology*, 139(6), 1733–1751. https://doi.org/10.1016/j.jaci.2017.04.005
-2. Hellings PW, Steelant B. (2020). Epithelial barriers in allergy and asthma. *Journal of Allergy and Clinical Immunology*, 145(6), 1499–1509. https://doi.org/10.1016/j.jaci.2020.04.010
+
+1.  Loxham M, Davies DE. (2017). Phenotypic and genetic aspects of epithelial barrier function in asthmatic patients. *Journal of Allergy and Clinical Immunology*, 139(6), 1733–1751. <https://doi.org/10.1016/j.jaci.2017.04.005>
+
+2.  Hellings PW, Steelant B. (2020). Epithelial barriers in allergy and asthma. *Journal of Allergy and Clinical Immunology*, 145(6), 1499–1509. <https://doi.org/10.1016/j.jaci.2020.04.010>
+
+3.  Clifford RL, Patel JK, MacIsaac JL, McEwen LM, Johnson SR, Shaw DE, Knox AJ, Hackett TL, Kobor MS. (2019). Airway epithelial cell isolation techniques affect DNA methylation profiles with consequences for analysis of asthma related perturbations to DNA methylation. *Scientific Reports*, 9, 14409. <https://doi.org/10.1038/s41598-019-50873-y>
 
 ### Literature supporting the epithelial gene panel
-The following publications were consulted to support the biological classification and interpretation of the selected epithelial-associated genes.
-The available evidence differs between direct investigations of asthma-associated epithelial mechanisms and studies describing broader epithelial structure, differentiation, or transcriptomic changes.
 
-#### Tight-junction-associated genes
-1. **CLDN1:** [Airway-related claudin-1 research](https://www.sciencedirect.com/science/article/abs/pii/S0091674911005690).
-2. **CLDN18:** [Claudin-18 and epithelial barrier dysfunction in asthma](https://pmc.ncbi.nlm.nih.gov/articles/PMC5073041/).
-3. **CLDN4:** [Claudin-4 and airway disease](https://pmc.ncbi.nlm.nih.gov/articles/PMC5705480/).
-4. **OCLN:** [Occludin and airway-related epithelial changes](https://pmc.ncbi.nlm.nih.gov/articles/PMC9087992/).
-5. **TJP1:** [Tight-junction-associated research in airway epithelium](https://publications.ersnet.org/content/erjor/8/1/00625-2021).
-6. **TJP2:** [Airway epithelial transcriptomic research](https://pmc.ncbi.nlm.nih.gov/articles/PMC7395676/).
+The gene-specific literature used to support the biological classification and interpretation of the selected structural epithelial genes is provided in [Section 5 — Epithelial barrier-associated genes](#5-epithelial-barrier-associated-genes).
 
-#### Cell-adhesion-associated genes
-7. **CDH1:** [E-cadherin and asthma](https://publications.ersnet.org/content/erj/38/5/1044).
-8. **CDH26:** [Cadherin-26 and EGFR-related airway remodeling](https://pmc.ncbi.nlm.nih.gov/articles/PMC13655397/).
-9. **DSC2:** [Desmocollin-2 and airway epithelial differentiation](https://pmc.ncbi.nlm.nih.gov/articles/PMC10257070/).
-10. **DSG2:** [Desmoglein-2 and epithelial barrier integrity in eosinophilic asthma](https://pmc.ncbi.nlm.nih.gov/articles/PMC12908299/).
-11. **EPCAM:** [Epithelial-associated experimental research](https://www.science.org/doi/10.1126/sciimmunol.abq6352).
-12. **JUP:** [Pulmonary desmosomes and epithelial organization](https://pmc.ncbi.nlm.nih.gov/articles/PMC10163267/).
-
-#### Epithelial differentiation-associated genes
-13. **KRT5:** [Pulmonary epithelial organization](https://pmc.ncbi.nlm.nih.gov/articles/PMC10163267/).
-14. **KRT8:** [Airway epithelial cell identity and molecular characterization](https://www.nature.com/articles/s41467-025-60441-w).
-15. **KRT18:** [Airway epithelial cell identity and molecular characterization](https://www.nature.com/articles/s41467-025-60441-w).
-16. **KRT19:** [Airway epithelial research](https://pmc.ncbi.nlm.nih.gov/articles/PMC12336829/).
-17. **SCEL:** [Sciellin and asthma-associated transcriptomic findings](https://pmc.ncbi.nlm.nih.gov/articles/PMC11798785/).
-Not all publications directly evaluate the individual gene in asthma or measure epithelial barrier permeability. The strength of the evidence supporting each gene should therefore be considered when interpreting the targeted analysis.
+Not all of these publications directly investigate asthma or measure epithelial barrier permeability. The reported biological functions were therefore distinguished from direct evidence of asthma-associated epithelial alterations.
 
 ### Bioinformatics methods and software
-1. Davis S, Meltzer PS. (2007). GEOquery: a bridge between the Gene Expression Omnibus (GEO) and BioConductor. *Bioinformatics*, 23(14), 1846–1847. https://doi.org/10.1093/bioinformatics/btm254
-2. Andrews S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data. *Babraham Bioinformatics*. https://www.bioinformatics.babraham.ac.uk/projects/fastqc/
-3. Chen S, Zhou Y, Chen Y, Gu J. (2018). fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics*, 34(17), i884–i890. https://doi.org/10.1093/bioinformatics/bty560
-4. Martin M. (2011). Cutadapt removes adapter sequences from high-throughput sequencing reads. *EMBnet.journal*, 17(1), 10–12. https://doi.org/10.14806/ej.17.1.200
-5. Ewels P, Magnusson M, Lundin S, Käller M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. *Bioinformatics*, 32(19), 3047–3048. https://doi.org/10.1093/bioinformatics/btw354
-6. Patro R, Duggal G, Love MI, Irizarry RA, Kingsford C. (2017). Salmon provides fast and bias-aware quantification of transcript expression. *Nature Methods*, 14, 417–419. https://doi.org/10.1038/nmeth.4197
-7. Soneson C, Love MI, Robinson MD. (2015). Differential analyses for RNA-seq: transcript-level estimates improve gene-level inferences. *F1000Research*, 4, 1521. https://doi.org/10.12688/f1000research.7563.2
-8. Love MI, Huber W, Anders S. (2014). Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. *Genome Biology*, 15, 550. https://doi.org/10.1186/s13059-014-0550-8
-9. Subramanian A, et al. (2005). Gene set enrichment analysis: a knowledge-based approach for interpreting genome-wide expression profiles. *Proceedings of the National Academy of Sciences*, 102(43), 15545–15550. https://doi.org/10.1073/pnas.0506580102
-10. Korotkevich G, Sukhov V, Budin N, Shpak B, Artyomov MN, Sergushichev A. (2021). Fast gene set enrichment analysis. *bioRxiv*, preprint. https://doi.org/10.1101/060012
-11. Korotkevich G, Sukhov V, Golikov N, Sergushichev A. fgsea: Fast Gene Set Enrichment Analysis. *Bioconductor*. https://doi.org/10.18129/B9.bioc.fgsea
-12. Liberzon A, et al. (2015). The Molecular Signatures Database (MSigDB) hallmark gene set collection. *Cell Systems*, 1(6), 417–425. https://doi.org/10.1016/j.cels.2015.12.004
-13. Ritchie ME, et al. (2015). limma powers differential expression analyses for RNA-sequencing and microarray studies. *Nucleic Acids Research*, 43(7), e47. https://doi.org/10.1093/nar/gkv007
-14. Benjamini Y, Hochberg Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society: Series B*, 57(1), 289–300. https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
 
-### Gene-set resources
-- [Molecular Signatures Database (MSigDB)](https://www.gsea-msigdb.org/gsea/msigdb/)
-- [Gene Ontology](https://geneontology.org/)
-- [Reactome Pathway Database](https://reactome.org/)
-- [fgsea Bioconductor package](https://bioconductor.org/packages/fgsea/)
+1.  Davis S, Meltzer PS. (2007). GEOquery: a bridge between the Gene Expression Omnibus (GEO) and BioConductor. *Bioinformatics*, 23(14), 1846–1847. <https://doi.org/10.1093/bioinformatics/btm254>
+
+2.  Andrews S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data. *Babraham Bioinformatics*. <https://www.bioinformatics.babraham.ac.uk/projects/fastqc/>
+
+3.  Chen S, Zhou Y, Chen Y, Gu J. (2018). fastp: an ultra-fast all-in-one FASTQ preprocessor. *Bioinformatics*, 34(17), i884–i890. <https://doi.org/10.1093/bioinformatics/bty560>
+
+4.  Martin M. (2011). Cutadapt removes adapter sequences from high-throughput sequencing reads. *EMBnet.journal*, 17(1), 10–12. <https://doi.org/10.14806/ej.17.1.200>
+
+5.  Ewels P, Magnusson M, Lundin S, Käller M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. *Bioinformatics*, 32(19), 3047–3048. <https://doi.org/10.1093/bioinformatics/btw354>
+
+6.  Patro R, Duggal G, Love MI, Irizarry RA, Kingsford C. (2017). Salmon provides fast and bias-aware quantification of transcript expression. *Nature Methods*, 14, 417–419. <https://doi.org/10.1038/nmeth.4197>
+
+7.  Soneson C, Love MI, Robinson MD. (2015). Differential analyses for RNA-seq: transcript-level estimates improve gene-level inferences. *F1000Research*, 4, 1521. <https://doi.org/10.12688/f1000research.7563.2>
+
+8.  Love MI, Huber W, Anders S. (2014). Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2. *Genome Biology*, 15, 550. <https://doi.org/10.1186/s13059-014-0550-8>
+
+9.  Subramanian A, et al. (2005). Gene set enrichment analysis: a knowledge-based approach for interpreting genome-wide expression profiles. *Proceedings of the National Academy of Sciences*, 102(43), 15545–15550. <https://doi.org/10.1073/pnas.0506580102>
+
+10. Korotkevich G, Sukhov V, Budin N, Shpak B, Artyomov MN, Sergushichev A. (2021). Fast gene set enrichment analysis. *bioRxiv*, preprint. <https://doi.org/10.1101/060012>
+
+11. Liberzon A, et al. (2015). The Molecular Signatures Database (MSigDB) hallmark gene set collection. *Cell Systems*, 1(6), 417–425. <https://doi.org/10.1016/j.cels.2015.12.004>
+
+12. Ritchie ME, et al. (2015). limma powers differential expression analyses for RNA-sequencing and microarray studies. *Nucleic Acids Research*, 43(7), e47. <https://doi.org/10.1093/nar/gkv007>
+
+13. Benjamini Y, Hochberg Y. (1995). Controlling the false discovery rate: a practical and powerful approach to multiple testing. *Journal of the Royal Statistical Society: Series B*, 57(1), 289–300. <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x>
+
+14. Ramos M, et al. (2017). Software for the integration of multiomics experiments in Bioconductor. *Cancer Research*, 77(21), e39–e42. <https://doi.org/10.1158/0008-5472.CAN-17-0344>
+
+### Additional computational resources
+
+-   [Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/)
+
+-   [Sequence Read Archive](https://www.ncbi.nlm.nih.gov/sra)
+
+-   [Ensembl](https://www.ensembl.org/)
+
+-   [Bioconductor](https://www.bioconductor.org/)
+
+-   [Molecular Signatures Database (MSigDB)](https://www.gsea-msigdb.org/gsea/msigdb/)
+
+-   [Gene Ontology](https://geneontology.org/)
+
+-   [Reactome Pathway Database](https://reactome.org/)
+
+-   [fgsea Bioconductor package](https://bioconductor.org/packages/fgsea/)
+
+-   [minfi Bioconductor package](https://bioconductor.org/packages/minfi/)
+
+-   [MultiAssayExperiment Bioconductor package](https://bioconductor.org/packages/MultiAssayExperiment/)

@@ -1,0 +1,9 @@
+method,package,function_used,rationale
+Multi-omics data organization,MultiAssayExperiment,MultiAssayExperiment / sampleMap / intersectColumns,Preserve participant correspondence across matched molecular datasets
+Differential promoter methylation,limma,lmFit / eBayes / topTable,Estimate adjusted methylation differences with empirical Bayes variance moderation
+Differential gene expression,DESeq2,Existing DESeq2 results,Reuse established differential expression models for matched participants
+Variance stabilization,DESeq2,varianceStabilizingTransformation,Obtain continuous expression values for individual-level associations
+Paired methylation-expression correlation,stats,cor.test,Evaluate monotonic associations
+Covariate-adjusted association,stats,lm / confint / anova,Account for clinical group and recruitment-related covariates
+Functional annotation,AnnotationDbi / org.Hs.eg.db / GO.db,select,Identify biological functions associated with selected candidate genes
+Functional overrepresentation analysis,stats,phyper / p.adjust,Evaluate enrichment using eligible matched and functionally annotated genes

@@ -3,7 +3,8 @@
 library(tximport)
 library(tibble)
 
-setwd("/Volumes/BACKUPS/asma_multiomics")
+# verificar el directorio raiz del proyecto
+stopifnot(dir.exists("code/R"), dir.exists("data"), dir.exists("results"))
 
 outdir <- "results/gene_expression"
 quantdir <- "results/pseudoalignment/salmon_quant_final"
@@ -112,3 +113,26 @@ stopifnot(
   file.exists(file.path(outdir, "tximport_gene_counts_n31.rds")),
   identical(colnames(readRDS(file.path(outdir, "tximport_gene_counts_n31.rds"))$counts), muestras)
 )
+
+
+# guardar las tablas seleccionadas como imagenes jpg
+source("code/R/utils/visualization.R")
+
+guardar_tabla_jpg <- function(datos, nombre, ancho = 12, alto = NULL, titulo = NULL, nota = NULL) {
+  nombre <- sub("\\.(csv|png|jpg|jpeg)$", "", nombre, ignore.case = TRUE)
+  if (is.null(titulo)) titulo <- tools::toTitleCase(gsub("_", " ", sub("^[0-9]+_", "", sub("_n[0-9]+$", "", nombre))))
+  destino <- file.path(figdir, paste0(nombre, ".jpg"))
+  exportar_tabla_jpg(datos, destino, titulo, nota = nota, ancho = ancho, alto = alto)
+}
+
+
+# 6. exportar las tablas resumen de la importacion
+figdir <- file.path(outdir, "figures")
+dir.create(figdir, recursive = TRUE, showWarnings = FALSE)
+
+guardar_tabla_jpg(tibble(Metric = c("RNA-seq samples", "Minimum transcript ID match (%)", "Median transcript ID match (%)", "Maximum transcript ID match (%)"), Value = c(length(cobertura), min(cobertura), median(cobertura), max(cobertura))), "20_salmon_transcript_annotation_coverage_n31", ancho = 11, titulo = "Salmon transcript annotation coverage")
+
+guardar_tabla_jpg(resumen_importacion, "21_salmon_import_summary_n31", ancho = 12, titulo = "Gene-level quantification with tximport")
+
+write.csv(resumen_cobertura, file.path(outdir, "salmon_transcript_annotation_coverage_n31.csv"), row.names = FALSE)
+write.csv(resumen_importacion, file.path(outdir, "salmon_import_summary_n31.csv"), row.names = FALSE)

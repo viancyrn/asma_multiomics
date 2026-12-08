@@ -3,10 +3,13 @@ library(tidyverse)
 library(GEOquery)
 library(gridExtra)
 
-setwd("/Volumes/BACKUPS/asma_multiomics")
+# verificar el directorio raiz del proyecto
+stopifnot(dir.exists("code/R"), dir.exists("data"), dir.exists("results"))
 
 datadir <- "data/metadata"
-tabdir <- "results/tables"
+tabdir <- "results/clinical_eda/tables"
+figdir <- "results/clinical_eda/figures"
+dir.create(figdir, recursive = TRUE, showWarnings = FALSE)
 dir.create(datadir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tabdir, recursive = TRUE, showWarnings = FALSE)
 
@@ -292,43 +295,38 @@ print(table_5, n = Inf)
 
 # 6. guardar las tablas finales
 # exportar tablas con una sola funcion reutilizable
-guardar_tabla_png <- function(datos, archivo, titulo, nota, alto = 6) {
-  tema <- gridExtra::ttheme_minimal(
-    base_size = 11,
-    core = list(fg_params = list(col = "#243447", fontsize = 11)),
-    colhead = list(fg_params = list(col = "#24577A", fontface = "bold"))
-  )
-  
-  tabla <- gridExtra::tableGrob(datos, rows = NULL, theme = tema)
-  
-  figura <- gridExtra::arrangeGrob(
-    tabla,
-    top = grid::textGrob(titulo, gp = grid::gpar(fontsize = 15, fontface = "bold", col = "#183B56")),
-    bottom = grid::textGrob(paste(strwrap(nota, 100), collapse = "\n"), gp = grid::gpar(fontsize = 9, col = "#667788")),
-    padding = grid::unit(0.4, "in")
-  )
-  
-  ggplot2::ggsave(file.path(tabdir, archivo), plot = figura, width = 12, height = alto, dpi = 200, bg = "white")
+# guardar las tablas seleccionadas como imagenes jpg
+source("code/R/utils/visualization.R")
+
+guardar_tabla_jpg <- function(datos, nombre, ancho = 12, alto = NULL, titulo = NULL, nota = NULL) {
+  nombre <- sub("\\.(csv|png|jpg|jpeg)$", "", nombre, ignore.case = TRUE)
+  if (is.null(titulo)) titulo <- tools::toTitleCase(gsub("_", " ", sub("^[0-9]+_", "", sub("_n[0-9]+$", "", nombre))))
+  destino <- file.path(figdir, paste0(nombre, ".jpg"))
+  exportar_tabla_jpg(datos, destino, titulo, nota = nota, ancho = ancho, alto = alto)
 }
+
+# conservar los titulos y las notas originales de las tablas clinicas
+guardar_tabla_metadata <- function(datos, archivo, titulo, nota = NULL, alto = NULL) guardar_tabla_jpg(datos, archivo, ancho = 13, alto = alto, titulo = titulo, nota = nota)
+
 
 readr::write_csv(table_4, file.path(tabdir, "04_final_sample_characteristics_n31.csv"))
 readr::write_csv(table_5, file.path(tabdir, "05_final_clinical_characteristics_n31.csv"))
 
-guardar_tabla_png(
-  table_4, "04_final_sample_characteristics_n31.png",
+guardar_tabla_metadata(
+  table_4, "04_final_sample_characteristics_n31.jpg",
   "Table 4. Demographic characteristics of the final multi-omics cohort",
   "Age and BMI: two-sided Mann-Whitney U test. Sex: Fisher's exact test.",
   alto = 5
 )
 
-guardar_tabla_png(
-  table_5, "05_final_clinical_characteristics_n31.png",
+guardar_tabla_metadata(
+  table_5, "05_final_clinical_characteristics_n31.jpg",
   "Table 5. Clinical characteristics of the final multi-omics cohort",
   "Continuous variables: median [Q1-Q3]. Mann-Whitney U tests for continuous variables and Fisher's exact test for categorical variables. Step categories retain their original coding.",
   alto = max(7, 0.42 * nrow(table_5) + 2)
 )
 
 stopifnot(
-  file.exists(file.path(tabdir, "04_final_sample_characteristics_n31.png")),
-  file.exists(file.path(tabdir, "05_final_clinical_characteristics_n31.png"))
+  file.exists(file.path(figdir, "04_final_sample_characteristics_n31.jpg")),
+  file.exists(file.path(figdir, "05_final_clinical_characteristics_n31.jpg"))
 )

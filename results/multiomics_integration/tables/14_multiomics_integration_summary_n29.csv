@@ -1,0 +1,4 @@
+model,matched_genes,significant_rna,significant_methylation,significant_both,inverse_direction,inverse_direction_pct,inverse_rna_deg,inverse_significant_both,spearman_effect_correlation
+Age/sex-adjusted model,7684,428,0,0,3833,49.88287350338366,209,0,0.005054708022996592
+BAL-adjusted model,7684,1,0,0,3864,50.286309213951064,1,0,-0.014249126762774428
+Primary model,7684,396,1,0,3837,49.93492972410203,191,0,0.005303057855533383

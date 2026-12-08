@@ -1,0 +1,25 @@
+parameter,value
+Dataset,Final bronchial epithelial RNA-seq cohort
+Participants,"29 (14 asthma, 15 control)"
+Database,Human Molecular Signatures Database (MSigDB)
+Database version,2026.1.Hs
+Species,Homo sapiens
+Primary collections,H; C5:GO:BP; C2:CP:REACTOME
+Exploratory collections,C7:IMMUNESIGDB; C8
+Gene identifiers,Ensembl gene IDs
+Ranking statistic,Signed DESeq2 Wald statistic
+Gene universe,Common valid Wald tests across all three models
+GSEA method,fgseaMultilevel
+Minimum gene set size,15
+Maximum gene set size,500
+Epsilon,0
+Random seed,123
+Multiple-testing correction,BH within each collection and model
+Significance threshold,FDR < 0.05
+Primary model,recruitment_source + rnaseq_group
+BAL-adjusted model,recruitment_source + bal_eos_pct + rnaseq_group
+Age/sex-adjusted model,recruitment_source + age + sex + rnaseq_group
+Cell signature method,Mean gene-wise standardized VST expression
+Minimum markers per cell signature,2
+Cell signature adjustment,"Exploratory VST regression, one signature at a time"
+Cellular interpretation,"Relative marker expression, not cellular proportions"

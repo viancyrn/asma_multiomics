@@ -8,10 +8,13 @@ library(GEOquery)
 library(Biobase)
 library(gridExtra)
 
-setwd("/Volumes/BACKUPS/asma_multiomics")
+# verificar el directorio raiz del proyecto
+stopifnot(dir.exists("code/R"), dir.exists("data"), dir.exists("results"))
 
 datadir <- "data/metadata"
-tabdir <- "results/tables"
+tabdir <- "results/clinical_eda/tables"
+figdir <- "results/clinical_eda/figures"
+dir.create(figdir, recursive = TRUE, showWarnings = FALSE)
 dir.create(datadir, recursive = TRUE, showWarnings = FALSE)
 dir.create(tabdir, recursive = TRUE, showWarnings = FALSE)
 
@@ -197,30 +200,28 @@ print(table_2)
 print(table_3, n = Inf)
 
 # 5. guardar los resultados
-# reutilizar una funcion para exportar las tres tablas como png
-guardar_tabla_png <- function(datos, archivo, titulo, alto = 5) {
-  tema <- gridExtra::ttheme_minimal(
-    base_size = 11,
-    core = list(fg_params = list(col = "#243447", fontsize = 11)),
-    colhead = list(fg_params = list(col = "#24577A", fontface = "bold"))
-  )
-  
-  figura <- gridExtra::arrangeGrob(
-    gridExtra::tableGrob(datos, rows = NULL, theme = tema),
-    top = grid::textGrob(titulo, gp = grid::gpar(fontsize = 15, fontface = "bold", col = "#183B56")),
-    padding = grid::unit(0.4, "in")
-  )
-  
-  ggplot2::ggsave(file.path(tabdir, archivo), figura, width = 11, height = alto, dpi = 200, bg = "white")
+# reutilizar una funcion para exportar las tres tablas como jpg
+# guardar las tablas seleccionadas como imagenes jpg
+source("code/R/utils/visualization.R")
+
+guardar_tabla_jpg <- function(datos, nombre, ancho = 12, alto = NULL, titulo = NULL, nota = NULL) {
+  nombre <- sub("\\.(csv|png|jpg|jpeg)$", "", nombre, ignore.case = TRUE)
+  if (is.null(titulo)) titulo <- tools::toTitleCase(gsub("_", " ", sub("^[0-9]+_", "", sub("_n[0-9]+$", "", nombre))))
+  destino <- file.path(figdir, paste0(nombre, ".jpg"))
+  exportar_tabla_jpg(datos, destino, titulo, nota = nota, ancho = ancho, alto = alto)
 }
+
+# conservar los titulos y las notas originales de las tablas clinicas
+guardar_tabla_metadata <- function(datos, archivo, titulo, nota = NULL, alto = NULL) guardar_tabla_jpg(datos, archivo, ancho = 13, alto = alto, titulo = titulo, nota = nota)
+
 
 readr::write_csv(table_1, file.path(tabdir, "01_sample_availability.csv"))
 readr::write_csv(table_2, file.path(tabdir, "02_study_cohort_distribution.csv"))
 readr::write_csv(table_3, file.path(tabdir, "03_clinical_characteristics.csv"))
 
-guardar_tabla_png(table_1, "01_sample_availability.png", "Table 1. DNA methylation sample availability and eligibility")
-guardar_tabla_png(table_2, "02_study_cohort_distribution.png", "Table 2. Eligible candidates by study cohort")
-guardar_tabla_png(table_3, "03_clinical_characteristics.png", "Table 3. Clinical characteristics of eligible candidates")
+guardar_tabla_metadata(table_1, "01_sample_availability.jpg", "Table 1. DNA methylation sample availability and eligibility")
+guardar_tabla_metadata(table_2, "02_study_cohort_distribution.jpg", "Table 2. Eligible candidates by study cohort")
+guardar_tabla_metadata(table_3, "03_clinical_characteristics.jpg", "Table 3. Clinical characteristics of eligible candidates")
 
 # conservar los datos para la seleccion multiomica en script 2
 saveRDS(eligible_candidates, file.path(datadir, "eligible_methylation_candidates.rds"))

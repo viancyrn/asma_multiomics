@@ -1,0 +1,25 @@
+parameter,value
+Dataset,GSE201872
+Platform,GPL13534 / Illumina HumanMethylation450K
+Initial clinical cohort,31
+Final paired cohort,29
+Asthma samples,14
+Control samples,15
+Processed data input,Previously processed normalized M-values; complete-case n31 input subset to n29
+Raw data source,Individual Red and Green IDAT files from GEO
+Raw normalization,None; raw intensities used for additional technical QC only
+Detection p-value threshold,0.01
+Maximum failed sample fraction per probe,0
+Maximum failed probe fraction per sample,0.05
+Invalid raw intensity filter,Exclude non-finite or non-positive total signal
+Non-finite M-value filter,Exclude probes containing non-finite M-values
+Variance filter,Retain probes with finite positive variance
+Beta-value transformation,plogis(M-value * log(2)); derived beta values
+PCA probes,2000
+PCA scaling,"Centered, not scaled"
+Statistical method,Limma empirical Bayes; robust = TRUE
+Multiple testing correction,Benjamini-Hochberg within each model
+Primary FDR threshold,0.05
+Exploratory FDR threshold,0.1
+Annotation platform,GPL13534 original platform annotation
+Integration analysis,Not performed in this script

@@ -1,0 +1,3 @@
+model,n_cpg,spearman_effect_correlation,significant_primary,significant_adjusted,persistent,lost_significance,newly_significant,reversed_direction
+Age/sex-adjusted model,61080,0.9853328161674029,0,0,0,0,0,0
+BAL-adjusted model,61080,0.5557093592809866,0,0,0,0,0,0

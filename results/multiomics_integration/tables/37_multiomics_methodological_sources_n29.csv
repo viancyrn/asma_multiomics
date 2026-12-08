@@ -1,0 +1,10 @@
+package,reference,url
+MultiAssayExperiment,Ramos et al. (2017),https://doi.org/10.1158/0008-5472.CAN-17-0344
+limma,Ritchie et al. (2015),https://doi.org/10.1093/nar/gkv007
+DESeq2,Love et al. (2014),https://doi.org/10.1186/s13059-014-0550-8
+stats,R documentation: cor.test,https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.test.html
+stats,R documentation: lm,https://stat.ethz.ch/R-manual/R-devel/library/stats/html/lm.html
+stats,R documentation: phyper,https://stat.ethz.ch/R-manual/R-devel/library/stats/html/Hypergeometric.html
+AnnotationDbi,Bioconductor package documentation,https://bioconductor.org/packages/AnnotationDbi
+org.Hs.eg.db,Bioconductor package documentation,https://bioconductor.org/packages/org.Hs.eg.db
+GO.db,Bioconductor package documentation,https://bioconductor.org/packages/GO.db

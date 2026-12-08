@@ -1,0 +1,4 @@
+model,n_samples,total_genes,genes_with_pvalue,genes_with_fdr,genes_without_fdr,significant_fdr05,upregulated,downregulated
+Primary model,29,17183,17182,16182,1001,781,508,273
+BAL-adjusted model,29,17183,17183,17183,0,8,7,1
+Age/sex-adjusted model,29,17183,17183,16183,1000,834,527,307

@@ -1,0 +1,5 @@
+model,formula,fitted
+Primary model,~recruitment_source + rnaseq_group,TRUE
+BAL-adjusted model,~recruitment_source + bal_eos_pct + rnaseq_group,TRUE
+Age/sex-adjusted model,~recruitment_source + age + sex + rnaseq_group,TRUE
+Batch-adjusted model,~recruitment_source + batch + rnaseq_group,FALSE

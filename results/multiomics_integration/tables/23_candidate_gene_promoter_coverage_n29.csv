@@ -1,0 +1,4 @@
+gene_symbol,n_promoter_cpg,promoter_methylation_available,integrated_in_primary
+CLCA1,0,FALSE,FALSE
+CST1,0,FALSE,FALSE
+CEACAM21,0,FALSE,FALSE

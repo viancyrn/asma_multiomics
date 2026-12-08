@@ -1,0 +1,9 @@
+metric,value
+Filtered CpG probes,61080
+CpGs with gene and region annotation,50218
+Promoter-associated CpGs,23736
+Unique promoter CpG-gene pairs,25495
+Genes with promoter CpGs,11201
+Genes with one promoter CpG,4373
+Genes with multiple promoter CpGs,6828
+Ambiguous CpG annotations excluded,0

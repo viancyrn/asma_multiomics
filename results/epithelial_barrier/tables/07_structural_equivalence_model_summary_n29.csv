@@ -1,0 +1,4 @@
+model,n_genes,n_tested,equivalent_nominal,equivalent_fdr05
+Primary model,17,17,9,8
+BAL-adjusted model,17,17,8,7
+Age/sex-adjusted model,17,17,9,9

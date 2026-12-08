@@ -1,0 +1,4 @@
+model,n_samples,tested_cpg,valid_fdr,fdr05,fdr10,higher_in_asthma,lower_in_asthma,min_pvalue,min_fdr
+Age/sex-adjusted model,29,61080,61080,0,0,0,0,3.1908286676852564e-6,0.18649412755389286
+BAL-adjusted model,29,61080,61080,0,0,0,0,7.903301696459599e-6,0.4827336676197523
+Primary model,29,61080,61080,0,0,0,0,2.0415199119560916e-6,0.12469603622227808

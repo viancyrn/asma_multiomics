@@ -1,0 +1,10 @@
+model,category,n_genes,equivalent_nominal,equivalent_fdr05
+Primary model,Cell adhesion,6,4,4
+Primary model,Epithelial differentiation,5,1,1
+Primary model,Tight junction,6,4,3
+BAL-adjusted model,Cell adhesion,6,3,2
+BAL-adjusted model,Epithelial differentiation,5,1,1
+BAL-adjusted model,Tight junction,6,4,4
+Age/sex-adjusted model,Cell adhesion,6,4,4
+Age/sex-adjusted model,Epithelial differentiation,5,1,1
+Age/sex-adjusted model,Tight junction,6,4,4

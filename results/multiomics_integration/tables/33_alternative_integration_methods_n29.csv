@@ -1,0 +1,5 @@
+method,application,decision,rationale
+MOFA2,Unsupervised latent factor analysis,Deferred,Additional exploratory objective beyond the current gene-centric integration
+MethylMix,Methylation-associated expression and methylation states,Deferred,Small cohort and limited coverage for methylation-state modeling
+mixOmics / DIABLO,Supervised multi-omics classification,Deferred,Predictive modeling requires additional validation and careful control of overfitting
+ELMER,Enhancer-associated regulatory networks,Deferred,Enhancer-specific analysis beyond the selected promoter-focused objectives

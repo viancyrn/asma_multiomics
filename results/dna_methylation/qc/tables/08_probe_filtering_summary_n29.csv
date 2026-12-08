@@ -1,0 +1,7 @@
+filtering_step,n_remaining,n_removed,retained_pct
+Input processed CpG probes,61161,0,100
+Available in raw array,61161,0,100
+Reliable detection in all samples,61080,81,99.86756266248099
+Valid raw intensities,61080,0,99.86756266248099
+Finite M-values,61080,0,99.86756266248099
+Positive variance,61080,0,99.86756266248099

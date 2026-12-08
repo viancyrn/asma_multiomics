@@ -1,0 +1,9 @@
+analysis,model,formula
+Differential promoter methylation,Primary model,~recruitment_source + rnaseq_group
+Differential promoter methylation,BAL-adjusted model,~recruitment_source + bal_eos_pct + rnaseq_group
+Differential promoter methylation,Age/sex-adjusted model,~recruitment_source + age + sex + rnaseq_group
+Individual methylation-expression association,Unadjusted,expression_vst ~ promoter_m
+Individual methylation-expression association,Group and cohort adjusted,expression_vst ~ promoter_m + rnaseq_group + recruitment_source
+Individual methylation-expression association,BAL-adjusted,expression_vst ~ promoter_m + rnaseq_group + recruitment_source +      bal_eos_pct
+SYNM post-hoc methylation association,Base,promoter_m ~ rnaseq_group + recruitment_source
+SYNM post-hoc methylation association,BAL-adjusted,promoter_m ~ rnaseq_group + recruitment_source + bal_eos_pct

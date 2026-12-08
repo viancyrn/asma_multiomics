@@ -1,0 +1,20 @@
+metric,value
+Promoter CpGs,2
+Mean methylation in controls (%),2.761840617609808
+Mean methylation in asthma (%),3.4042090898328596
+Unadjusted methylation difference (percentage points),0.6423684722230514
+Primary adjusted promoter M-value difference,0.3191537850726923
+Primary promoter methylation FDR,0.041386749323252585
+BAL-adjusted promoter M-value difference,0.15170132388251575
+BAL-adjusted promoter methylation FDR,0.9998527928107419
+Effect attenuation after BAL adjustment (%),52.46764068677319
+BAL eosinophil regression coefficient,0.03426656425068141
+BAL eosinophil association nominal p-value,0.0015925694521240301
+Base model R-squared,0.5586708863234938
+BAL-adjusted model R-squared,0.7060864941401063
+Additional explained variance,0.14741560781661245
+Partial R-squared of BAL eosinophils,0.33402647423044823
+Primary RNA-seq log2 fold change,-0.11548062953460532
+Primary RNA-seq FDR,0.8771440768649184
+Methylation-expression Spearman rho,-0.1403940886699507
+Methylation-expression correlation nominal p-value,0.46759445330113847

@@ -1,0 +1,5 @@
+model,n_samples,n_parameters,rank,residual_df,condition_number,full_rank,asthma_coefficient
+Primary model,29,3,3,26,3.666220555931601,TRUE,TRUE
+BAL-adjusted model,29,4,4,25,15.005378666687776,TRUE,TRUE
+Age/sex-adjusted model,29,5,5,24,145.44180741379307,TRUE,TRUE
+Batch-adjusted model,29,4,3,26,15190187930330416,FALSE,TRUE

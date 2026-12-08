@@ -1,0 +1,2 @@
+gene_symbol,n_samples,spearman_rho,pvalue,analysis_type
+SYNM,29,-0.1403940886699507,0.46759445330113847,Exploratory post-hoc
